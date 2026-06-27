@@ -12,8 +12,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
   }),
   manifest: {
-    name: "Insta Media Downloader",
+    name: "Instagram Media Downloader",
     description: "Download images, video and posts from Instagram on browser",
-    permissions: [],
+    permissions: ["storage", "downloads"],
   },
 });
