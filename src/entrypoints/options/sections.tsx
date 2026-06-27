@@ -9,7 +9,10 @@ import {
   SlidersIcon,
   TrashIcon,
   VideoIcon,
-} from "./icons";
+} from "./components/icons";
+import SectionHeader from "./components/section-header";
+import ToggleRow from "./components/toggle-row";
+import StatusCell from "./components/status-cell";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -20,64 +23,6 @@ export interface NavItem {
   component: ComponentType;
 }
 
-// ---------------------------------------------------------------------------
-// Reusable building blocks
-// ---------------------------------------------------------------------------
-
-function SectionHeader({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <header className="mb-6 border-b border-neutral-200 pb-4 dark:border-neutral-800">
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-1 text-sm text-neutral-500">{description}</p>
-    </header>
-  );
-}
-
-function ToggleRow({
-  label,
-  description,
-  defaultOn = false,
-}: {
-  label: string;
-  description?: string;
-  defaultOn?: boolean;
-}) {
-  const [on, setOn] = useState(defaultOn);
-  return (
-    <div className="flex items-center justify-between gap-6 py-4">
-      <div>
-        <div className="text-sm font-medium">{label}</div>
-        {description && (
-          <div className="mt-0.5 text-xs text-neutral-500">{description}</div>
-        )}
-      </div>
-      <button
-        role="switch"
-        aria-checked={on}
-        onClick={() => setOn((v) => !v)}
-        className={[
-          "relative h-6 w-11 shrink-0 rounded-full outline-none transition-colors",
-          "focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900",
-          on ? "bg-violet-600" : "bg-neutral-300 dark:bg-neutral-700",
-        ].join(" ")}
-      >
-        <span
-          className={[
-            "absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform",
-            on ? "translate-x-5" : "",
-          ].join(" ")}
-        />
-      </button>
-    </div>
-  );
-}
-
 const inputClasses =
   "mt-1.5 block w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 dark:border-neutral-700 dark:bg-neutral-900";
 
@@ -86,86 +31,7 @@ const inputClasses =
 // ---------------------------------------------------------------------------
 import { useDownloads } from "@/hooks/useDownloads";
 import { clear, seedDownloads, type DownloadStatus } from "@/storage/downloads";
-
-function formatBytes(n: number): string {
-  if (!n) return "—";
-  const units = ["B", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(n) / Math.log(1024));
-  return `${(n / 1024 ** i).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
-}
-
-function formatDate(ts: number): string {
-  return new Date(ts).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-const STATUS_STYLES: Record<DownloadStatus, { label: string; cls: string }> = {
-  queued: {
-    label: "Queued",
-    cls: "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
-  },
-  downloading: {
-    label: "Downloading",
-    cls: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
-  },
-  paused: {
-    label: "Paused",
-    cls: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
-  },
-  completed: {
-    label: "Completed",
-    cls: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
-  },
-  canceled: {
-    label: "Canceled",
-    cls: "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400",
-  },
-  failed: {
-    label: "Failed",
-    cls: "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300",
-  },
-};
-
-function StatusCell({
-  status,
-  received,
-  total,
-}: {
-  status: DownloadStatus;
-  received: number;
-  total: number;
-}) {
-  const { label, cls } = STATUS_STYLES[status];
-  const inFlight = status === "downloading" || status === "paused";
-  const pct = total > 0 ? Math.round((received / total) * 100) : 0;
-  return (
-    <div className="space-y-1.5">
-      <span
-        className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}
-      >
-        {label}
-      </span>
-      {inFlight && total > 0 && (
-        <div className="flex items-center gap-2">
-          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-            <div
-              className={
-                status === "paused"
-                  ? "h-full bg-amber-400"
-                  : "h-full bg-violet-500"
-              }
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <span className="text-xs tabular-nums text-neutral-400">{pct}%</span>
-        </div>
-      )}
-    </div>
-  );
-}
+import { formatBytes, formatDate } from "../../utils/format";
 
 function DownloadHistory() {
   const { downloads, loading } = useDownloads();
