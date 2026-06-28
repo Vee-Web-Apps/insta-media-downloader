@@ -1,0 +1,43 @@
+import { ExternalLinkIcon, Logo } from "../../components/icons";
+import SectionHeader from "../../components/section-header";
+
+function About() {
+  const { version } = browser.runtime.getManifest();
+
+  return (
+    <section>
+      <SectionHeader title="About" description="Extension info and links." />
+
+      <div className="flex items-center gap-4 rounded-xl border border-neutral-200 p-5 dark:border-neutral-800">
+        <Logo className="h-12 w-12" />
+        <div>
+          <div className="font-semibold">Instagram Downloader</div>
+          <div className="text-sm text-neutral-500">Version {version}</div>
+        </div>
+      </div>
+
+      <p className="mt-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+        Save images and videos from Instagram to your computer. Built with WXT,
+        React, TypeScript and Tailwind as a reusable extension template.
+      </p>
+
+      <div className="mt-5 flex gap-2">
+        <a
+          href="#"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-800 dark:hover:bg-neutral-800"
+        >
+          <ExternalLinkIcon className="h-3.5 w-3.5" />
+          GitHub
+        </a>
+        <a
+          href="#"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-800 dark:hover:bg-neutral-800"
+        >
+          Report an issue
+        </a>
+      </div>
+    </section>
+  );
+}
+
+export default About;
