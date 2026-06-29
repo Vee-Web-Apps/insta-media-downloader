@@ -1,8 +1,10 @@
-// src/entrypoints/popup/App.tsx
 import { useEffect, useState } from "react";
 import { useDownloads } from "@/hooks/useDownloads";
 import { isInstagramUrl } from "@/utils/url";
 import { formatDate } from "@/utils/format";
+import { extractActiveTabMedia } from "@/content/run-extractor";
+import { type MediaDescriptor } from "@/content/types";
+import { sendMessage } from "@/messaging/contract";
 
 export default function App() {
   const openDashboard = () => browser.runtime.openOptionsPage();
@@ -47,15 +49,73 @@ export default function App() {
 }
 
 function InstagramPanel() {
+  const [media, setMedia] = useState<MediaDescriptor[] | null>(null);
+  const [queued, setQueued] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    extractActiveTabMedia()
+      .then(setMedia)
+      .catch(() => setMedia([]));
+  }, []);
+
+  // The seam: MediaDescriptor → NewDownload. A plain field map by design.
+  const download = async (d: MediaDescriptor) => {
+    await sendMessage({
+      type: "downloads/start",
+      payload: {
+        sourceUrl: d.sourceUrl,
+        mediaType: d.mediaType,
+        filename: d.filename,
+        source: d.source,
+        pageUrl: d.pageUrl,
+      },
+    });
+    setQueued((prev) => new Set(prev).add(d.id));
+  };
+
+  if (media === null)
+    return (
+      <div className="px-4 py-6 text-center text-xs text-neutral-400">
+        Scanning page…
+      </div>
+    );
+
+  if (media.length === 0)
+    return (
+      <div className="px-4 py-6 text-center">
+        <p className="text-sm font-medium">No downloadable media found</p>
+        <p className="mt-1 text-xs text-neutral-400">
+          Open a post or photo and try again.
+        </p>
+      </div>
+    );
+
   return (
-    <div className="px-4 py-6 text-center">
-      <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-      <p className="mt-2 text-sm font-medium">You're on Instagram</p>
-      <p className="mt-1 text-xs text-neutral-400">
-        Media on this page can be downloaded from here.
+    <div className="px-4 py-3">
+      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-400">
+        {media.length} item{media.length > 1 ? "s" : ""} on this page
       </p>
-      {/* Wire the "scan page / download" CTA here once the content script
-          + message protocol land. Intentionally a placeholder for now. */}
+      <ul className="grid grid-cols-3 gap-2">
+        {media.map((d) => (
+          <li
+            key={d.id}
+            className="group relative overflow-hidden rounded-lg border border-neutral-100"
+          >
+            <img
+              src={d.thumbnailUrl ?? d.sourceUrl}
+              alt=""
+              className="aspect-square w-full object-cover"
+            />
+            <button
+              onClick={() => void download(d)}
+              disabled={queued.has(d.id)}
+              className="absolute inset-x-0 bottom-0 bg-violet-600/90 py-1 text-[11px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 disabled:bg-emerald-600/90 disabled:opacity-100"
+            >
+              {queued.has(d.id) ? "Queued ✓" : "Download"}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -6,13 +6,7 @@ import {
   type DownloadRecord,
   type NewDownload,
 } from "@/storage/downloads";
-
-type Msg =
-  | { type: "downloads/start"; payload: NewDownload }
-  | { type: "downloads/pause"; id: string }
-  | { type: "downloads/resume"; id: string }
-  | { type: "downloads/cancel"; id: string }
-  | { type: "downloads/retry"; id: string };
+import { type Msg } from "@/messaging/contract";
 
 export default defineBackground(() => {
   // --- Progress polling ----------------------------------------------------
