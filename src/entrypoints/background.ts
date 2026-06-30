@@ -9,9 +9,6 @@ import {
 import { type Msg } from "@/messaging/contract";
 
 export default defineBackground(() => {
-  // --- Progress polling ----------------------------------------------------
-  // onChanged signals state transitions but NOT bytes. Poll search() while
-  // anything is in flight, then stop.
   let pollTimer: ReturnType<typeof setInterval> | undefined;
 
   function ensurePolling(): void {
@@ -64,12 +61,13 @@ export default defineBackground(() => {
   });
 
   // --- Commands ------------------------------------------------------------
-  async function start(input: NewDownload): Promise<string> {
+  async function start(input: NewDownload, saveAs: boolean): Promise<string> {
     const rec = await create(input);
     try {
       const chromeId = await browser.downloads.download({
         url: input.sourceUrl,
         filename: input.filename,
+        saveAs,
       });
       await patch(rec.id, { chromeId, status: "downloading" });
       ensurePolling();
@@ -121,7 +119,7 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message: Msg) => {
     switch (message.type) {
       case "downloads/start":
-        return start(message.payload);
+        return start(message.payload, message.saveAs ?? false);
       case "downloads/pause":
         return pause(message.id);
       case "downloads/resume":

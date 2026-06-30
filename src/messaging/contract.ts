@@ -1,7 +1,7 @@
 import type { NewDownload } from "@/storage/downloads";
 
 export type Msg =
-  | { type: "downloads/start"; payload: NewDownload }
+  | { type: "downloads/start"; payload: NewDownload; saveAs?: boolean }
   | { type: "downloads/pause"; id: string }
   | { type: "downloads/resume"; id: string }
   | { type: "downloads/cancel"; id: string }

@@ -1,81 +1,157 @@
 import type { MediaDescriptor, MediaExtractor } from "../types";
 
-/**
- * SELF-CONTAINED BY REQUIREMENT — serialized and injected into the page.
- * Must reference only its own inner declarations and page globals
- * (document, location, crypto, URL). No imports, no module-scope refs.
- *
- * ⚠️ Everything IG-specific here is best-effort. Selectors, srcset parsing,
- *    and the size filter are the parts most likely to need correction.
- */
 export function extractInstagramMedia(): MediaDescriptor[] {
-  // VERIFY: author handle. Permalinks expose it in a header profile link /<user>/.
-  const handle = (): string | undefined => {
-    const a = document.querySelector<HTMLAnchorElement>('header a[href^="/"]');
-    const seg = a?.getAttribute("href")?.split("/").filter(Boolean)[0];
-    return seg ? `@${seg}` : undefined;
+  type Candidate = { url: string; width?: number; height?: number };
+  type Node = {
+    media_type?: number;
+    code?: string;
+    pk?: string | number;
+    id?: string;
+    user?: { username?: string };
+    image_versions2?: { candidates?: Candidate[] };
+    video_versions?: Candidate[];
+    carousel_media?: Node[];
+    explore?: unknown;
   };
 
-  // Pick the highest-resolution candidate from a srcset string.
-  const bestFromSrcset = (
-    srcset: string | null,
-  ): { url: string; w: number } | undefined => {
-    if (!srcset) return undefined;
-    let best: { url: string; w: number } | undefined;
-    for (const part of srcset.split(",")) {
-      const [url, descriptor] = part.trim().split(/\s+/);
-      const w = descriptor?.endsWith("w") ? parseInt(descriptor, 10) : 0;
-      if (url && (!best || w > best.w)) best = { url, w };
-    }
-    return best;
-  };
+  const IMAGE = 1;
+  const VIDEO = 2;
+  const CAROUSEL = 8;
 
-  const filenameFrom = (url: string, who: string | undefined, i: number) => {
-    const name = (who ?? "instagram").replace(/^@/, "");
-    let ext = "jpg";
+  const best = (arr?: Candidate[]): Candidate | undefined =>
+    arr && arr.length
+      ? arr.reduce((a, b) => ((b.width ?? 0) > (a.width ?? 0) ? b : a))
+      : undefined;
+
+  const extFromUrl = (url: string, fallback: string): string => {
     try {
-      const m = new URL(url).pathname.match(/\.(jpe?g|png|webp)/i);
-      if (m) ext = m[1].toLowerCase();
+      const m = new URL(url).pathname.match(/\.(jpe?g|png|webp|mp4|mov)/i);
+      return m ? m[1].toLowerCase() : fallback;
     } catch {
-      /* keep default */
+      return fallback;
     }
-    return `${name}_${Date.now()}_${i}.${ext}`;
   };
 
-  const who = handle();
-  const out: MediaDescriptor[] = [];
-  const seen = new Set<string>();
+  const filename = (
+    url: string,
+    who: string | undefined,
+    code: string | undefined,
+    type: "image" | "video",
+    i: number,
+  ): string => {
+    const handle = (who ?? "instagram").replace(/^@/, "");
+    const id = code ?? "media";
+    const ext = extFromUrl(url, type === "video" ? "mp4" : "jpg");
+    return `${handle}_${id}_${i}.${ext}`;
+  };
 
-  // VERIFY: on a permalink the post media lives inside <article>. Avatars and
-  // UI icons are usually outside it — and we size-filter below as a backstop.
-  const scope = document.querySelector("article") ?? document.body;
+  // Convert one leaf node (already known image or video) → descriptor.
+  const toDescriptor = (
+    node: Node,
+    who: string | undefined,
+    index: number,
+  ): MediaDescriptor | undefined => {
+    const isVideo = node.media_type === VIDEO;
+    const picked = isVideo
+      ? best(node.video_versions)
+      : best(node.image_versions2?.candidates);
+    if (!picked?.url) return undefined;
 
-  scope.querySelectorAll<HTMLImageElement>("img").forEach((img, i) => {
-    // VERIFY: real post media renders large; avatars/emoji/icons are small.
-    const rect = img.getBoundingClientRect();
-    if (rect.width < 150 || rect.height < 150) return;
+    // For videos, the cover frame (image_versions2) makes a good thumbnail.
+    const thumb = isVideo
+      ? best(node.image_versions2?.candidates)?.url
+      : picked.url;
 
-    // VERIFY: is the full-res URL actually the largest srcset candidate, or is
-    // it stashed in a JSON <script> / page JS? If the latter, this needs MAIN
-    // world + a different read. This is THE thing to confirm in devtools.
-    const best = bestFromSrcset(img.getAttribute("srcset"));
-    const url = best?.url ?? img.currentSrc ?? img.src;
-    if (!url || seen.has(url)) return;
-    seen.add(url);
-
-    out.push({
+    return {
       id: crypto.randomUUID(),
-      mediaType: "image",
-      sourceUrl: url,
-      thumbnailUrl: img.currentSrc || img.src,
-      filename: filenameFrom(url, who, i),
+      mediaType: isVideo ? "video" : "image",
+      sourceUrl: picked.url,
+      thumbnailUrl: thumb,
+      filename: filename(
+        picked.url,
+        who,
+        node.code,
+        isVideo ? "video" : "image",
+        index,
+      ),
       pageUrl: location.href,
-      source: who,
-      width: best?.w || img.naturalWidth || undefined,
-      height: img.naturalHeight || undefined,
-    });
-  });
+      source: who ? `@${who}` : undefined,
+      width: picked.width,
+      height: picked.height,
+    };
+  };
 
+  // Expand a node into its downloadable leaves (carousel → children).
+  const leaves = (node: Node, who: string | undefined): MediaDescriptor[] => {
+    if (node.media_type === CAROUSEL && Array.isArray(node.carousel_media)) {
+      return node.carousel_media
+        .map((child, i) => toDescriptor(child, child.user?.username ?? who, i))
+        .filter((d): d is MediaDescriptor => !!d);
+    }
+    const d = toDescriptor(node, who, 0);
+    return d ? [d] : [];
+  };
+
+  // --- locate the data ----------------------------------------------------
+  // The post the user is viewing: /p/<code>/ or /reel/<code>/.
+  const urlCode = location.pathname.match(/\/(?:p|reel|tv)\/([^/]+)/)?.[1];
+
+  const tags = Array.from(
+    document.querySelectorAll<HTMLScriptElement>(
+      'script[type="application/json"]',
+    ),
+  );
+
+  // Payloads stashed by the network-capture content script (MAIN world). These
+  // survive SPA navigation; the server-injected tags above do not. [] until the
+  // hook has seen at least one media-bearing response, so first load still
+  // relies on `tags` — no regression.
+  const captured =
+    (window as unknown as { __IGDL__?: unknown[] }).__IGDL__ ?? [];
+
+  // Collect every top-level media node across all JSON sources.
+  const nodes: Node[] = [];
+  const collect = (o: unknown): void => {
+    if (!o || typeof o !== "object") return;
+    const n = o as Node;
+    if (
+      n.media_type !== undefined &&
+      (n.image_versions2 || n.video_versions || n.carousel_media)
+    ) {
+      nodes.push(n);
+      // don't recurse into a media node's own children here; leaves() handles carousels
+      return;
+    }
+    for (const v of Object.values(o)) collect(v);
+  };
+  for (const tag of tags) {
+    try {
+      collect(JSON.parse(tag.textContent ?? ""));
+    } catch {
+      /* not JSON / partial — skip */
+    }
+  }
+  for (const payload of captured) collect(payload);
+
+  // --- pick the RIGHT node ------------------------------------------------
+  // Prefer the node whose code matches the URL (the post being viewed).
+  // Otherwise fall back to non-explore nodes (filters suggested/explore edges).
+  const matched = urlCode && nodes.find((n) => n.code === urlCode);
+  const chosen = matched ? [matched] : nodes.filter((n) => n.explore == null);
+
+  const who =
+    (matched as Node | undefined)?.user?.username ?? chosen[0]?.user?.username;
+
+  // Dedup by sourceUrl across the chosen nodes' leaves.
+  const seen = new Set<string>();
+  const out: MediaDescriptor[] = [];
+  for (const node of chosen) {
+    for (const d of leaves(node, node.user?.username ?? who)) {
+      if (seen.has(d.sourceUrl)) continue;
+      seen.add(d.sourceUrl);
+      out.push(d);
+    }
+  }
   return out;
 }
 
@@ -83,6 +159,7 @@ export const instagramExtractor: MediaExtractor = {
   matches(url) {
     try {
       const h = new URL(url).hostname;
+      console.log(`URL: ${url}`);
       return h === "instagram.com" || h.endsWith(".instagram.com");
     } catch {
       return false;

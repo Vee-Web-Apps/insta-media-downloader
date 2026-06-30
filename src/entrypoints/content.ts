@@ -1,10 +1,52 @@
-// Context 2 of 3: a content script, injected into matching pages.
-// This is the only context that can touch the page's DOM.
-// Scoped to example.com for the demo — broaden `matches` (e.g. ['<all_urls>']
-// or ['*://*.instagram.com/*']) when you build the real extractor.
 export default defineContentScript({
-  matches: ['*://*.example.com/*'],
+  matches: ["*://*.instagram.com/*"],
+  runAt: "document_start",
+  world: "MAIN",
   main() {
-    console.log('[Hello WXT] content script running on', location.href);
+    const CAP = 20;
+    const w = window as unknown as { __IGDL__?: unknown[] };
+    const cache = (w.__IGDL__ ??= []);
+
+    const store = (text: string): void => {
+      if (
+        !text.includes('"image_versions2"') &&
+        !text.includes('"video_versions"')
+      )
+        return;
+      try {
+        cache.push(JSON.parse(text));
+        if (cache.length > CAP) cache.shift();
+      } catch {}
+    };
+
+    const origFetch = window.fetch;
+    window.fetch = function (...args: Parameters<typeof fetch>) {
+      return origFetch.apply(this, args).then((res) => {
+        if (
+          (res.headers.get("content-type") ?? "").includes("application/json")
+        )
+          res
+            .clone()
+            .text()
+            .then(store)
+            .catch(() => {});
+        return res;
+      });
+    };
+
+    const origOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (...args: unknown[]) {
+      this.addEventListener("load", function (this: XMLHttpRequest) {
+        try {
+          const ct = this.getResponseHeader("content-type") ?? "";
+          if (
+            ct.includes("application/json") &&
+            typeof this.responseText === "string"
+          )
+            store(this.responseText);
+        } catch {}
+      });
+      return origOpen.apply(this, args as Parameters<typeof origOpen>);
+    };
   },
 });
