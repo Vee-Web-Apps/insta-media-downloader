@@ -1,13 +1,11 @@
-import { useState } from "react";
-
 interface ToggleRowProps {
   label: string;
   description?: string;
-  defaultOn?: boolean;
+  on: boolean;
+  onChange: (next: boolean) => void;
 }
 
-function ToggleRow({ label, description, defaultOn = false }: ToggleRowProps) {
-  const [on, setOn] = useState(defaultOn);
+function ToggleRow({ label, description, on, onChange }: ToggleRowProps) {
   return (
     <div className="flex items-center justify-between gap-6 py-4">
       <div>
@@ -19,7 +17,7 @@ function ToggleRow({ label, description, defaultOn = false }: ToggleRowProps) {
       <button
         role="switch"
         aria-checked={on}
-        onClick={() => setOn((v) => !v)}
+        onClick={() => onChange(!on)}
         className={[
           "relative h-6 w-11 shrink-0 rounded-full outline-none transition-colors",
           "focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900",
