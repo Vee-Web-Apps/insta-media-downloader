@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useDownloads } from "@/hooks/useDownloads";
-import { clear, seedDownloads } from "@/storage/downloads";
+import { clear } from "@/storage/downloads";
 import { formatBytes, formatDate } from "../../../../utils/format";
 import { TrashIcon, VideoIcon, ImageIcon } from "../../components/icons";
 import SectionHeader from "../../components/section-header";
 import StatusCell from "../../components/status-cell";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 25;
 
 function DownloadHistory() {
   const { downloads, loading } = useDownloads();
