@@ -8,6 +8,10 @@ import {
 } from "@/storage/downloads";
 import { type Msg } from "@/messaging/contract";
 
+function basename(path: string): string {
+  return path.split(/[\\/]/).pop() ?? path;
+}
+
 export default defineBackground(() => {
   let pollTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -39,6 +43,10 @@ export default defineBackground(() => {
       const rec = await getByChromeId(delta.id);
       if (!rec) return;
       const changes: Partial<DownloadRecord> = {};
+
+      if (delta.filename?.current) {
+        changes.filename = basename(delta.filename.current);
+      }
 
       if (delta.state?.current === "in_progress") {
         changes.status = "downloading";
