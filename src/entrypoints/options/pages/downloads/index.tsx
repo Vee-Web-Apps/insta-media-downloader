@@ -1,12 +1,18 @@
+import { useState } from "react";
 import { useDownloads } from "@/hooks/useDownloads";
-import { clear, seedDownloads } from "@/storage/downloads";
+import { clear } from "@/storage/downloads";
 import { formatBytes, formatDate } from "../../../../utils/format";
 import { TrashIcon, VideoIcon, ImageIcon } from "../../components/icons";
 import SectionHeader from "../../components/section-header";
 import StatusCell from "../../components/status-cell";
 
+const PAGE_SIZE = 25;
+
 function DownloadHistory() {
   const { downloads, loading } = useDownloads();
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const visible = downloads.slice(0, visibleCount);
+  const hasMore = visibleCount < downloads.length;
 
   return (
     <section>
@@ -17,16 +23,13 @@ function DownloadHistory() {
 
       <div className="mb-4 flex items-center justify-between">
         <span className="text-sm text-neutral-500">
-          {loading ? "Loading…" : `${downloads.length} downloads`}
+          {loading
+            ? "Loading…"
+            : hasMore
+              ? `Showing ${visible.length} of ${downloads.length} downloads`
+              : `${downloads.length} downloads`}
         </span>
         <div className="flex gap-2">
-          {/* Dev-only — remove with seed.ts before shipping. */}
-          <button
-            onClick={() => void seedDownloads(100)}
-            className="rounded-lg border border-dashed border-violet-300 px-3 py-1.5 text-xs font-medium text-violet-600 outline-none transition-colors hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-violet-500/40 dark:text-violet-300 dark:hover:bg-violet-500/10"
-          >
-            Seed 100
-          </button>
           <button
             onClick={() => void clear()}
             className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
@@ -40,12 +43,6 @@ function DownloadHistory() {
       {!loading && downloads.length === 0 ? (
         <div className="rounded-xl border border-dashed border-neutral-200 py-16 text-center dark:border-neutral-800">
           <p className="text-sm text-neutral-500">No downloads yet.</p>
-          <button
-            onClick={() => void seedDownloads(100)}
-            className="mt-3 text-sm font-medium text-violet-600 hover:underline dark:text-violet-300"
-          >
-            Seed 100 example rows
-          </button>
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
@@ -60,7 +57,7 @@ function DownloadHistory() {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-              {downloads.map((row) => (
+              {visible.map((row) => (
                 <tr
                   key={row.id}
                   className="hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
@@ -106,6 +103,16 @@ function DownloadHistory() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {hasMore && (
+        <div className="mt-4 flex justify-center">
+          <button
+            onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+            className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          >
+            Show more ({downloads.length - visibleCount} remaining)
+          </button>
         </div>
       )}
     </section>

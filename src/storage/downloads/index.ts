@@ -17,4 +17,3 @@ export {
   subscribe,
   type DownloadsChangeListener,
 } from "./repo";
-export { seedDownloads } from "./seed";
