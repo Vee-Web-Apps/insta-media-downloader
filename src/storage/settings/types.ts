@@ -6,6 +6,7 @@ export interface Settings {
   preferHighestQuality: boolean;
   imageFormat: ImageFormat;
   filenameTemplate: string;
+  bulkIntervalSeconds: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -14,4 +15,5 @@ export const DEFAULT_SETTINGS: Settings = {
   preferHighestQuality: true,
   imageFormat: "original",
   filenameTemplate: "{username}_{date}_{id}",
+  bulkIntervalSeconds: 3,
 };

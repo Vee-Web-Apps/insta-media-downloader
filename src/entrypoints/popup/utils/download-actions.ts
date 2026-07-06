@@ -42,3 +42,11 @@ export function startDownload(
     saveAs,
   });
 }
+
+export function isPending(
+  d: MediaDescriptor,
+  recordFor: (d: MediaDescriptor) => DownloadRecord | undefined,
+): boolean {
+  const s = statusInfo(recordFor(d));
+  return !s.done && !s.active;
+}

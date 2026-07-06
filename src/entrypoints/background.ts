@@ -2,10 +2,14 @@ import {
   create,
   get,
   getByChromeId,
+  list,
   patch,
+  TERMINAL_STATUSES,
   type DownloadRecord,
+  type DownloadStatus,
   type NewDownload,
 } from "@/storage/downloads";
+import { getQueue, setQueue } from "@/storage/queue";
 import { type Msg } from "@/messaging/contract";
 
 function basename(path: string): string {
@@ -15,6 +19,13 @@ function basename(path: string): string {
 export default defineBackground(() => {
   let pollTimer: ReturnType<typeof setInterval> | undefined;
 
+  // --- Bulk queue ----------------------------------------------------------
+  const PER_ITEM_TIMEOUT_MS = 120_000; // don't let one hung item stall the queue
+  const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const isTerminal = (s: DownloadStatus): boolean =>
+    (TERMINAL_STATUSES as readonly string[]).includes(s);
+
+  let processing = false;
   function ensurePolling(): void {
     if (pollTimer === undefined)
       pollTimer = setInterval(() => void poll(), 1000);
@@ -124,6 +135,83 @@ export default defineBackground(() => {
     ensurePolling();
   }
 
+  /** Resolve once the record reaches a terminal status (or times out). */
+  async function waitForTerminal(id: string): Promise<void> {
+    const deadline = Date.now() + PER_ITEM_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      const rec = await get(id);
+      if (!rec || isTerminal(rec.status)) return;
+      await delay(750);
+    }
+  }
+
+  /** Start one item (or await an already-in-flight one), then wait for it. */
+  async function processOne(item: NewDownload): Promise<void> {
+    // Idempotent on restart: reuse an existing record for this URL rather than
+    // re-issuing a duplicate download.
+    const existing = (await list()).find((r) => r.sourceUrl === item.sourceUrl);
+    let id: string;
+    if (existing && existing.status === "completed") return; // already done
+    if (existing && !isTerminal(existing.status)) {
+      id = existing.id; // resumed mid-flight — just await it
+    } else {
+      id = await start(item, false); // queue always saves straight to folder
+    }
+    await waitForTerminal(id);
+  }
+
+  async function ensureProcessing(): Promise<void> {
+    if (processing) return;
+    processing = true;
+    try {
+      for (;;) {
+        const q = await getQueue();
+        if (q.status === "canceling") {
+          await setQueue({ items: [], status: "idle", total: 0 });
+          break;
+        }
+        if (q.status !== "running" || q.items.length === 0) {
+          if (q.status === "running") await setQueue({ status: "idle" });
+          break;
+        }
+
+        await processOne(q.items[0]);
+
+        // Remove the processed item (re-read so a concurrent cancel is honored).
+        const after = await getQueue();
+        await setQueue({ items: after.items.slice(1) });
+
+        const next = await getQueue();
+        if (next.status === "canceling") {
+          await setQueue({ items: [], status: "idle", total: 0 });
+          break;
+        }
+        if (next.items.length > 0) await delay(next.intervalMs);
+      }
+    } finally {
+      processing = false;
+    }
+  }
+
+  async function enqueue(
+    items: NewDownload[],
+    intervalSeconds: number,
+  ): Promise<void> {
+    if (items.length === 0) return;
+    const intervalMs = Math.max(1000, Math.round(intervalSeconds * 1000));
+    await setQueue({
+      items,
+      status: "running",
+      total: items.length,
+      intervalMs,
+    });
+    void ensureProcessing();
+  }
+
+  async function cancelQueue(): Promise<void> {
+    await setQueue({ status: "canceling" });
+  }
+
   browser.runtime.onMessage.addListener((message: Msg) => {
     switch (message.type) {
       case "downloads/start":
@@ -136,11 +224,22 @@ export default defineBackground(() => {
         return cancel(message.id);
       case "downloads/retry":
         return retry(message.id);
+      case "downloads/enqueue":
+        return enqueue(message.items, message.intervalSeconds);
+      case "downloads/queue-cancel":
+        return cancelQueue();
     }
   });
 
   // If the worker restarted mid-download, pick polling back up.
   void browser.downloads.search({ state: "in_progress" }).then((items) => {
     if (items.length > 0) ensurePolling();
+  });
+
+  void getQueue().then((q) => {
+    if (q.status === "canceling")
+      void setQueue({ items: [], status: "idle", total: 0 });
+    else if (q.status === "running" && q.items.length > 0)
+      void ensureProcessing();
   });
 });
