@@ -4,6 +4,8 @@ import { extractActiveTabMedia } from "@/content/run-extractor";
 import { DownloadRecord } from "@/storage/downloads";
 import { statusInfo, startDownload } from "../utils/download-actions";
 import DetailRow from "../components/detail-row";
+import MediaBadge from "../components/media-badge";
+import TypeToggle, { type MediaFilter } from "../components/type-toggle";
 
 const COLS = 3;
 
@@ -12,6 +14,7 @@ function InstagramPanel() {
   const { downloads } = useDownloads();
   const [media, setMedia] = useState<MediaDescriptor[] | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null); // accordion
+  const [filter, setFilter] = useState<MediaFilter>("all");
 
   useEffect(() => {
     extractActiveTabMedia()
@@ -19,7 +22,6 @@ function InstagramPanel() {
       .catch(() => setMedia([]));
   }, []);
 
-  // The bridge: descriptor → tracking record, matched by sourceUrl.
   const recordFor = (d: MediaDescriptor): DownloadRecord | undefined =>
     downloads.find((r) => r.sourceUrl === d.sourceUrl);
 
@@ -41,17 +43,27 @@ function InstagramPanel() {
       </div>
     );
 
-  const expandedIndex = media.findIndex((d) => d.id === expandedId);
+  const hasImages = media.some((d) => d.mediaType === "image");
+  const hasVideos = media.some((d) => d.mediaType === "video");
+  const mixed = hasImages && hasVideos;
+
+  // Filter is only meaningful when both types are present.
+  const visibleMedia =
+    mixed && filter !== "all"
+      ? media.filter((d) => d.mediaType === filter)
+      : media;
+
+  const expandedIndex = visibleMedia.findIndex((d) => d.id === expandedId);
   const insertAfter =
     expandedIndex === -1
       ? -1
       : Math.min(
           Math.floor(expandedIndex / COLS) * COLS + (COLS - 1),
-          media.length - 1,
+          visibleMedia.length - 1,
         );
 
   const items: ReactNode[] = [];
-  media.forEach((d, index) => {
+  visibleMedia.forEach((d, index) => {
     const s = statusInfo(recordFor(d));
     const isOpen = d.id === expandedId;
 
@@ -70,6 +82,8 @@ function InstagramPanel() {
           alt=""
           className="aspect-square w-full object-cover"
         />
+
+        <MediaBadge type={d.mediaType} />
 
         {/* progress sliver for in-flight items */}
         {s.active && (
@@ -115,9 +129,8 @@ function InstagramPanel() {
       </li>,
     );
 
-    // Inline panel: spans all columns, lands right after the clicked tile's row.
     if (index === insertAfter && expandedIndex !== -1) {
-      const expanded = media[expandedIndex];
+      const expanded = visibleMedia[expandedIndex];
       items.push(
         <li key="detail" className="col-span-3">
           <DetailRow
@@ -136,8 +149,19 @@ function InstagramPanel() {
   return (
     <div className="px-4 py-3">
       <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-400">
-        {media.length} item{media.length > 1 ? "s" : ""} on this page
+        {visibleMedia.length} item{visibleMedia.length !== 1 ? "s" : ""}
       </p>
+      {mixed && (
+        <div className="mb-2">
+          <TypeToggle
+            value={filter}
+            onChange={(v) => {
+              setFilter(v);
+              setExpandedId(null); // avoid a stranded expanded tile after filtering
+            }}
+          />
+        </div>
+      )}
       <ul className="grid grid-cols-3 gap-2">{items}</ul>
     </div>
   );
