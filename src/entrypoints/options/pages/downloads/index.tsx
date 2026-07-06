@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { openDownload } from "@/utils/open-download";
 import { useDownloads } from "@/hooks/useDownloads";
 import { clear } from "@/storage/downloads";
 import { formatBytes, formatDate } from "../../../../utils/format";
@@ -57,50 +58,63 @@ function DownloadHistory() {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-              {visible.map((row) => (
-                <tr
-                  key={row.id}
-                  className="hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={[
-                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                          row.mediaType === "video"
-                            ? "bg-rose-50 text-rose-500 dark:bg-rose-500/10"
-                            : "bg-sky-50 text-sky-500 dark:bg-sky-500/10",
-                        ].join(" ")}
-                      >
-                        {row.mediaType === "video" ? (
-                          <VideoIcon className="h-4 w-4" />
+              {visible.map((row) => {
+                const openable = row.status === "completed";
+                return (
+                  <tr
+                    key={row.id}
+                    className="hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
+                  >
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={[
+                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                            row.mediaType === "video"
+                              ? "bg-rose-50 text-rose-500 dark:bg-rose-500/10"
+                              : "bg-sky-50 text-sky-500 dark:bg-sky-500/10",
+                          ].join(" ")}
+                        >
+                          {row.mediaType === "video" ? (
+                            <VideoIcon className="h-4 w-4" />
+                          ) : (
+                            <ImageIcon className="h-4 w-4" />
+                          )}
+                        </span>
+                        {openable ? (
+                          <a
+                            onClick={() => void openDownload(row)}
+                            title="Open file"
+                            className="truncate font-mono text-xs text-violet-600 hover:underline focus-visible:underline focus-visible:outline-none dark:text-violet-400 cursor-pointer"
+                          >
+                            {row.filename}
+                          </a>
                         ) : (
-                          <ImageIcon className="h-4 w-4" />
+                          <span className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+                            {row.filename}
+                          </span>
                         )}
-                      </span>
-                      <span className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
-                        {row.filename}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusCell
-                      status={row.status}
-                      received={row.received}
-                      total={row.total}
-                    />
-                  </td>
-                  <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
-                    {row.source}
-                  </td>
-                  <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
-                    {formatDate(row.createdAt)}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-neutral-600 dark:text-neutral-400">
-                    {formatBytes(row.total || row.received)}
-                  </td>
-                </tr>
-              ))}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusCell
+                        status={row.status}
+                        received={row.received}
+                        total={row.total}
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
+                      {row.source}
+                    </td>
+                    <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
+                      {formatDate(row.createdAt)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums text-neutral-600 dark:text-neutral-400">
+                      {formatBytes(row.total || row.received)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

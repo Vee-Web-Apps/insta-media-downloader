@@ -10,7 +10,7 @@ export default defineConfig({
   manifest: {
     name: "Instagram Media Downloader",
     description: "Download images, video and posts from Instagram on browser",
-    permissions: ["storage", "downloads", "scripting"],
+    permissions: ["storage", "downloads", "downloads.open", "scripting"],
     host_permissions: ["*://*.instagram.com/*"],
   },
 });

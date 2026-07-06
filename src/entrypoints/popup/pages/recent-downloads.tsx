@@ -1,3 +1,4 @@
+import { openDownload } from "@/utils/open-download";
 import { useDownloads } from "@/hooks/useDownloads";
 import { formatDate } from "@/utils/format";
 
@@ -23,9 +24,19 @@ function RecentDownloads() {
               key={r.id}
               className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-neutral-50"
             >
-              <span className="truncate font-mono text-xs text-neutral-700">
-                {r.filename}
-              </span>
+              {r.status === "completed" ? (
+                <a
+                  onClick={() => void openDownload(r)}
+                  title="Open file"
+                  className="truncate text-left font-mono text-xs text-violet-600 hover:underline dark:text-violet-400 cursor-pointer"
+                >
+                  {r.filename}
+                </a>
+              ) : (
+                <span className="truncate font-mono text-xs text-neutral-700">
+                  {r.filename}
+                </span>
+              )}
               <span className="shrink-0 text-xs text-neutral-400">
                 {formatDate(r.createdAt)}
               </span>
