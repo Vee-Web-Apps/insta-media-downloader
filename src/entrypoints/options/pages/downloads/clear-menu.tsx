@@ -5,7 +5,7 @@ import {
   clearHistoryAndFiles,
   hasFile,
 } from "@/utils/delete-download";
-import { TrashIcon, ChevronDownIcon } from "../../components/icons";
+import { TrashIcon, ChevronDownIcon } from "@/components/icons";
 
 type View = "closed" | "menu" | "confirmHistory" | "confirmFiles";
 

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { NAV } from "../../utils/nav";
 
 interface MenuProps {

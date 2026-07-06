@@ -7,7 +7,7 @@ import {
   hasFile,
 } from "@/utils/delete-download";
 import { formatBytes, formatDate } from "@/utils/format";
-import { TrashIcon, VideoIcon, ImageIcon } from "../../components/icons";
+import { TrashIcon, VideoIcon, ImageIcon } from "@/components/icons";
 import StatusCell from "../../components/status-cell";
 
 const COLS = 6;

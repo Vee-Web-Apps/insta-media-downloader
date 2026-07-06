@@ -1,5 +1,5 @@
 import type { MediaType } from "@/storage/downloads";
-import { ImageIcon, VideoIcon } from "./media-icons";
+import { ImageIcon, VideoIcon } from "@/components/icons";
 
 function MediaBadge({ type }: { type: MediaType }) {
   return (

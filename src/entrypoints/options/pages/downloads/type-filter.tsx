@@ -5,7 +5,7 @@ import {
   ChevronDownIcon,
   ImageIcon,
   VideoIcon,
-} from "../../components/icons";
+} from "@/components/icons";
 
 export type MediaFilter = "all" | MediaType;
 
