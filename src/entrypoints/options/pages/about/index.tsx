@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, Logo } from "../../components/icons";
+import { ExternalLinkIcon, Logo } from "@/components/icons";
 import SectionHeader from "../../components/section-header";
 
 function About() {

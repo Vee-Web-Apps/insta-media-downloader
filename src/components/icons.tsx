@@ -1,6 +1,5 @@
 import type { SVGProps } from "react";
 
-// Shared stroke-icon wrapper. `{...props}` forwards className/children/etc.
 function Svg(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -15,7 +14,6 @@ function Svg(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-// Brand mark — fixed colors (not currentColor) since it's a logo.
 export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 40 40" fill="none" {...props}>
@@ -150,6 +148,14 @@ export function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Svg {...props}>
       <path d="m6 9 6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function FilterIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Svg {...props}>
+      <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />
     </Svg>
   );
 }

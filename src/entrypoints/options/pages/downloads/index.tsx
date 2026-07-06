@@ -3,14 +3,27 @@ import { useDownloads } from "@/hooks/useDownloads";
 import SectionHeader from "../../components/section-header";
 import DownloadRow from "./download-row";
 import ClearMenu from "./clear-menu";
+import TypeFilter, { type MediaFilter } from "./type-filter";
 
 const PAGE_SIZE = 25;
 
 function DownloadHistory() {
   const { downloads, loading } = useDownloads();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const visible = downloads.slice(0, visibleCount);
-  const hasMore = visibleCount < downloads.length;
+  const [filter, setFilter] = useState<MediaFilter>("all");
+
+  const filtered =
+    filter === "all"
+      ? downloads
+      : downloads.filter((d) => d.mediaType === filter);
+
+  const visible = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+
+  const changeFilter = (v: MediaFilter) => {
+    setFilter(v);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   return (
     <section>
@@ -24,15 +37,22 @@ function DownloadHistory() {
           {loading
             ? "Loading…"
             : hasMore
-              ? `Showing ${visible.length} of ${downloads.length} downloads`
-              : `${downloads.length} downloads`}
+              ? `Showing ${visible.length} of ${filtered.length} downloads`
+              : `${filtered.length} download${filtered.length !== 1 ? "s" : ""}`}
         </span>
-        <ClearMenu downloads={downloads} />
+        <div className="flex gap-2">
+          <TypeFilter value={filter} onChange={changeFilter} />
+          <ClearMenu downloads={downloads} />
+        </div>
       </div>
 
-      {!loading && downloads.length === 0 ? (
+      {!loading && filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-neutral-200 py-16 text-center dark:border-neutral-800">
-          <p className="text-sm text-neutral-500">No downloads yet.</p>
+          <p className="text-sm text-neutral-500">
+            {downloads.length === 0
+              ? "No downloads yet."
+              : "No downloads match this filter."}
+          </p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
@@ -64,7 +84,7 @@ function DownloadHistory() {
             onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
             className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
           >
-            Show more ({downloads.length - visibleCount} remaining)
+            Show more ({filtered.length - visibleCount} remaining)
           </button>
         </div>
       )}
