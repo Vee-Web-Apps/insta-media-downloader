@@ -4,6 +4,7 @@ import SectionHeader from "../../components/section-header";
 import DownloadRow from "./download-row";
 import ClearMenu from "./clear-menu";
 import TypeFilter, { type MediaFilter } from "./type-filter";
+import QueueBanner from "./queue-banner";
 
 const PAGE_SIZE = 25;
 
@@ -31,7 +32,7 @@ function DownloadHistory() {
         title="Download History"
         description="Files you've saved with the extension."
       />
-
+      <QueueBanner />
       <div className="mb-4 flex items-center justify-between">
         <span className="text-sm text-neutral-500">
           {loading

@@ -84,6 +84,27 @@ function Preferences() {
             Tokens: {"{username}"}, {"{date}"}, {"{id}"}
           </p>
         </div>
+
+        <div>
+          <label className="text-sm font-medium" htmlFor="interval">
+            Delay between bulk downloads (seconds)
+          </label>
+          <input
+            id="interval"
+            type="number"
+            min={1}
+            value={settings.bulkIntervalSeconds}
+            onChange={(e) =>
+              void update({
+                bulkIntervalSeconds: Math.max(1, Number(e.target.value) || 1),
+              })
+            }
+            className={inputClasses}
+          />
+          <p className="mt-1.5 text-xs text-neutral-400">
+            How long to wait after each file finishes before starting the next.
+          </p>
+        </div>
       </div>
     </section>
   );

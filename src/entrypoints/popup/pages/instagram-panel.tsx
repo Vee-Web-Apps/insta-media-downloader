@@ -2,10 +2,17 @@ import { ReactNode } from "react";
 import { MediaDescriptor } from "@/content/types";
 import { extractActiveTabMedia } from "@/content/run-extractor";
 import { DownloadRecord } from "@/storage/downloads";
-import { statusInfo, startDownload } from "../utils/download-actions";
 import DetailRow from "../components/detail-row";
+import {
+  statusInfo,
+  startDownload,
+  isPending,
+} from "../utils/download-actions";
+import { enqueueDownloads, cancelQueue } from "@/utils/queue-actions";
 import MediaBadge from "../components/media-badge";
 import TypeToggle, { type MediaFilter } from "../components/type-toggle";
+import BulkDownloadButton from "../components/bulk-download-button";
+import { useQueue } from "@/hooks/useQueue";
 
 const COLS = 3;
 
@@ -15,6 +22,7 @@ function InstagramPanel() {
   const [media, setMedia] = useState<MediaDescriptor[] | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null); // accordion
   const [filter, setFilter] = useState<MediaFilter>("all");
+  const { queue } = useQueue();
 
   useEffect(() => {
     extractActiveTabMedia()
@@ -52,6 +60,9 @@ function InstagramPanel() {
     mixed && filter !== "all"
       ? media.filter((d) => d.mediaType === filter)
       : media;
+
+  const pendingItems = visibleMedia.filter((d) => isPending(d, recordFor));
+  const done = queue.total - queue.items.length;
 
   const expandedIndex = visibleMedia.findIndex((d) => d.id === expandedId);
   const insertAfter =
@@ -157,8 +168,24 @@ function InstagramPanel() {
             value={filter}
             onChange={(v) => {
               setFilter(v);
-              setExpandedId(null); // avoid a stranded expanded tile after filtering
+              setExpandedId(null);
             }}
+          />
+        </div>
+      )}
+
+      {visibleMedia.length > 1 && (
+        <div className="mb-2">
+          <BulkDownloadButton
+            pendingCount={pendingItems.length}
+            running={queue.status === "running"}
+            canceling={queue.status === "canceling"}
+            done={done}
+            total={queue.total}
+            onRun={() =>
+              void enqueueDownloads(pendingItems, settings.bulkIntervalSeconds)
+            }
+            onCancel={() => void cancelQueue()}
           />
         </div>
       )}

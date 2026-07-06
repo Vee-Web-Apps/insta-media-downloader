@@ -5,9 +5,10 @@ export type Msg =
   | { type: "downloads/pause"; id: string }
   | { type: "downloads/resume"; id: string }
   | { type: "downloads/cancel"; id: string }
-  | { type: "downloads/retry"; id: string };
+  | { type: "downloads/retry"; id: string }
+  | { type: "downloads/enqueue"; items: NewDownload[]; intervalSeconds: number }
+  | { type: "downloads/queue-cancel" };
 
-/** Typed wrapper so callers can't send a malformed message. */
 export function sendMessage(msg: Msg): Promise<unknown> {
   return browser.runtime.sendMessage(msg);
 }
