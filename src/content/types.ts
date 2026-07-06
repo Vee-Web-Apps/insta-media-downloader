@@ -22,12 +22,15 @@ export interface MediaDescriptor {
   height?: number;
 }
 
-export interface MediaExtractor {
+export interface MediaExtractor<Raw = unknown> {
   /** Whether this extractor handles the given page URL. */
   matches(url: string): boolean;
   /**
-   * Self-contained function injected into the page via executeScript.
-   * MUST reference no module imports or outer-scope symbols (see extract.ts).
+   * Injected into the page via executeScript. MUST be self-contained — no module
+   * imports or outer-scope symbols survive serialization. Returns raw, JSON-
+   * serializable material only; all processing happens in `transform`.
    */
-  pageFn: () => MediaDescriptor[];
+  pageFn: () => Raw;
+  /** Runs extension-side; pure transform of raw material into descriptors. */
+  transform(raw: Raw): MediaDescriptor[];
 }
