@@ -16,5 +16,9 @@ export async function extractActiveTabMedia(): Promise<MediaDescriptor[]> {
     world: "MAIN",
   });
 
-  return (injection?.result as MediaDescriptor[] | undefined) ?? [];
+  if (!injection?.result) return [];
+  // result is loosely typed by the scripting API; narrow to the extractor's Raw.
+  return extractor.transform(
+    injection.result as Parameters<(typeof extractor)["transform"]>[0],
+  );
 }

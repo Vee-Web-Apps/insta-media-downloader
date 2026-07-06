@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
-import { HistoryIcon, SlidersIcon, InfoIcon } from "../components/icons";
+import { HistoryIcon, SlidersIcon, InfoIcon } from "@/components/icons";
 import DownloadHistory from "../pages/downloads";
 import Preferences from "../pages/preferences";
 import About from "../pages/about";
