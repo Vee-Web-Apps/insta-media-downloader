@@ -1,5 +1,5 @@
 import { browser } from "wxt/browser";
-import { clear, remove, type DownloadRecord } from "@/storage/downloads";
+import { clear, list, remove, type DownloadRecord } from "@/storage/downloads";
 
 async function purgeFile(chromeId: number): Promise<void> {
   try {
@@ -38,10 +38,13 @@ export function clearHistory(): Promise<void> {
   return clear();
 }
 
-/** Bulk: delete every associated file, then remove all records. */
-export async function clearHistoryAndFiles(
-  records: DownloadRecord[],
-): Promise<void> {
+/**
+ * Bulk: delete every associated file, then remove all records. Loads the full
+ * record set itself (a deliberate, one-off destructive action — not a render
+ * path) so callers on the paged UI don't need the whole array in hand.
+ */
+export async function clearHistoryAndFiles(): Promise<void> {
+  const records = await list();
   await Promise.allSettled(
     records.filter(hasFile).map((r) => purgeFile(r.chromeId!)),
   );

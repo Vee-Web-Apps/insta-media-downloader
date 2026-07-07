@@ -14,6 +14,11 @@ export {
   remove,
   clear,
   bulkPut,
+  page,
+  listSources,
+  count,
   subscribe,
-  type DownloadsChangeListener,
+  type PageOpts,
+  type Page,
+  type ChangeListener,
 } from "./repo";
