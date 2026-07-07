@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # required to create the GitHub release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm # -> 'pnpm' / 'yarn' if that's your package manager
+
+      - name: Install dependencies
+        run: npm ci # -> pnpm install --frozen-lockfile / yarn install --immutable
+
+      - name: Build and zip extension
+        run: npm run zip # runs `wxt zip` -> .output/*-chrome.zip
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: .output/*-chrome.zip
+          generate_release_notes: true
