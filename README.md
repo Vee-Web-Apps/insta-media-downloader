@@ -11,8 +11,6 @@ For how the system is put together and _why_, see
 [`ARCHITECTURE.md`](./ARCHITECTURE.md). This README covers what it does and how to
 run it.
 
----
-
 ## Features
 
 - Grab images, videos, carousels and reels from Instagram at the highest available
@@ -27,8 +25,6 @@ run it.
 - Light / system / dark theming.
 - Survives Instagram's single-page navigation via a network-capture hook, so
   extraction stays correct after you move between posts without a page reload.
-
----
 
 ## Tech stack
 
@@ -46,8 +42,6 @@ run it.
 > yet actively supported. The extractor interface and browser-namespaced APIs keep
 > that door open.
 
----
-
 ## Prerequisites
 
 - **Node.js** 18+ (LTS recommended)
@@ -55,15 +49,14 @@ run it.
   that's what the repo is set up for.
 - Google Chrome (or a Chromium build)
 
----
-
 ## Getting started
 
-Install dependencies:
+Install dependencies. If you use nvm, sync to the pinned Node version first:
 
-```bash
+​`bash
+nvm use      # optional — reads .nvmrc
 npm install
-```
+​`
 
 Start the dev server. WXT launches Chrome with the extension already loaded and
 hot-reloads on change — you do **not** need to load it unpacked manually in dev:
@@ -79,8 +72,6 @@ profiles** — `.wxt/chrome-data` (and `.wxt/firefox-data`), both git-ignored �
 `keepProfileChanges: true`. This means your test session — logged into Instagram,
 with devtools state — survives across `npm run dev` restarts, instead of a fresh
 throwaway profile each time. Nothing to configure; it's already wired.
-
----
 
 ## Building
 
@@ -102,8 +93,6 @@ Create a distributable zip:
 npm run zip
 ```
 
----
-
 ## Type checking
 
 The project is strict TypeScript. Run a no-emit typecheck (wired into the build
@@ -113,12 +102,10 @@ pipeline):
 npm run typecheck   # tsc --noEmit
 ```
 
----
-
 ## Project structure
 
 A short map; the full breakdown and the reasoning behind each layer live in
-[`ARCHITECTURE.md`](./ARCHITECTURE.md).
+[`ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
 ```
 src/
@@ -135,8 +122,6 @@ The one-line mental model: the **background worker owns download state**, the
 **content script captures Instagram's network traffic**, and **UI contexts read
 state through hooks and issue commands through typed messages**.
 
----
-
 ## Development conventions
 
 - **Commits** follow Conventional Commits (`feat`, `fix`, `refactor`, `chore`),
@@ -146,6 +131,10 @@ state through hooks and issue commands through typed messages**.
 - **Signed commits.** GPG signing with vigilant mode is expected; unsigned commits
   will show as unverified.
 
----
-
 ## License
+
+This software is released under the [GNU GENERAL PUBLIC LICENSE v3.0](LICENSE) license.
+
+## Contributing
+
+All feedback / bug reports / pull requests are welcome.
