@@ -12,7 +12,12 @@ import StatusCell from "../../components/status-cell";
 
 const COLS = 6;
 
-function DownloadRow({ row }: { row: DownloadRecord }) {
+interface DownloadRowProps {
+  row: DownloadRecord;
+  onSourceClick?: (source: string) => void;
+}
+
+function DownloadRow({ row, onSourceClick }: DownloadRowProps) {
   const [confirming, setConfirming] = useState(false);
   const openable = row.status === "completed";
   const fileOnDisk = hasFile(row);
@@ -101,7 +106,17 @@ function DownloadRow({ row }: { row: DownloadRecord }) {
         />
       </td>
       <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
-        {row.source}
+        {row.source ? (
+          <button
+            onClick={() => onSourceClick?.(row.source!)}
+            title={`Filter by ${row.source}`}
+            className="rounded outline-none transition-colors hover:text-violet-600 hover:underline focus-visible:ring-2 focus-visible:ring-violet-500 dark:hover:text-violet-400"
+          >
+            {row.source}
+          </button>
+        ) : (
+          <span className="text-neutral-400">—</span>
+        )}
       </td>
       <td className="px-4 py-3 text-neutral-600 dark:text-neutral-400">
         {formatDate(row.createdAt)}
