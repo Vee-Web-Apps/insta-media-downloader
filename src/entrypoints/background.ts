@@ -64,6 +64,16 @@ export default defineBackground(() => {
         ensurePolling();
       } else if (delta.state?.current === "complete") {
         changes.status = "completed";
+        const [item] = await browser.downloads.search({ id: delta.id });
+        if (item) {
+          changes.received = item.bytesReceived;
+          changes.total =
+            item.totalBytes > 0
+              ? item.totalBytes
+              : item.fileSize > 0
+                ? item.fileSize
+                : item.bytesReceived;
+        }
       } else if (delta.state?.current === "interrupted") {
         changes.status =
           delta.error?.current === "USER_CANCELED" ? "canceled" : "failed";
