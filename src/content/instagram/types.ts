@@ -30,4 +30,6 @@ export interface Leaf {
   node: Node;
   who?: string;
   index: number;
+  code?: string;
+  carouselIndex?: number;
 }

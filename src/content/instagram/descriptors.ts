@@ -43,7 +43,7 @@ const makeFilename = (
 
 /** One leaf → descriptor, or undefined when no usable URL. */
 function toDescriptor(leaf: Leaf, href: string): MediaDescriptor | undefined {
-  const { node, who, index } = leaf;
+  const { node, who, index, code, carouselIndex } = leaf;
   const isVideo = node.media_type === VIDEO;
   const picked = isVideo
     ? best(node.video_versions)
@@ -57,7 +57,7 @@ function toDescriptor(leaf: Leaf, href: string): MediaDescriptor | undefined {
   return {
     id: crypto.randomUUID(),
     mediaType: isVideo ? "video" : "image",
-    sourceUrl: picked.url, // still the default best — one-click + bulk unchanged
+    sourceUrl: picked.url,
     thumbnailUrl: thumb,
     variants: isVideo
       ? undefined
@@ -65,7 +65,7 @@ function toDescriptor(leaf: Leaf, href: string): MediaDescriptor | undefined {
     filename: makeFilename(
       picked.url,
       who,
-      node.code,
+      code,
       isVideo ? "video" : "image",
       index,
     ),
@@ -73,6 +73,8 @@ function toDescriptor(leaf: Leaf, href: string): MediaDescriptor | undefined {
     source: who ? `@${who}` : undefined,
     width: picked.width,
     height: picked.height,
+    code,
+    carouselIndex,
   };
 }
 

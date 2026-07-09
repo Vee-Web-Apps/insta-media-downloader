@@ -17,6 +17,8 @@ export interface MediaDescriptor {
   width?: number;
   height?: number;
   variants?: MediaVariant[];
+  code?: string;
+  carouselIndex?: number;
 }
 
 export interface MediaExtractor<Raw = unknown> {

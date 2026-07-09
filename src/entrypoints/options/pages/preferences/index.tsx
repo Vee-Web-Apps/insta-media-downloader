@@ -75,7 +75,9 @@ function Preferences() {
             className={`${inputClasses} font-mono text-xs`}
           />
           <p className="mt-1.5 text-xs text-neutral-400">
-            Tokens: {"{username}"}, {"{date}"}, {"{id}"}
+            Valid tokens: {"{username}"}, {"{date}"}, {"{time}"}, {"{id}"}.
+            Anything else is kept as typed; unknown {"{tokens}"} are removed.
+            Leading and trailing dots, spaces and underscores are trimmed.
           </p>
         </div>
 

@@ -116,7 +116,13 @@ function InstagramPanel() {
           ].join(" ")}
         >
           <button
-            onClick={() => void startDownload(d, settings.askWhereToSave)}
+            onClick={() =>
+              void startDownload(
+                d,
+                settings.askWhereToSave,
+                settings.filenameTemplate,
+              )
+            }
             disabled={s.done || s.active}
             className={[
               "flex-1 py-1 text-white transition-colors",
@@ -152,7 +158,12 @@ function InstagramPanel() {
             d={expanded}
             rec={recordFor(expanded)}
             onDownload={(variant) =>
-              void startDownload(expanded, settings.askWhereToSave, variant)
+              void startDownload(
+                expanded,
+                settings.askWhereToSave,
+                settings.filenameTemplate,
+                variant,
+              )
             }
             onClose={() => setExpandedId(null)}
           />
@@ -187,7 +198,11 @@ function InstagramPanel() {
             done={done}
             total={queue.total}
             onRun={() =>
-              void enqueueDownloads(pendingItems, settings.bulkIntervalSeconds)
+              void enqueueDownloads(
+                pendingItems,
+                settings.filenameTemplate,
+                settings.bulkIntervalSeconds,
+              )
             }
             onCancel={() => void cancelQueue()}
           />
