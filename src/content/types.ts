@@ -1,25 +1,22 @@
-import type { MediaType } from "@/storage/downloads"; // shared media primitive
+import type { MediaType } from "@/storage/downloads";
 
-/**
- * A piece of downloadable media located on a page. The contract between the
- * extractor (page context) and the popup (UI context). Site-agnostic.
- */
+export interface MediaVariant {
+  url: string;
+  width: number;
+  height: number;
+}
+
 export interface MediaDescriptor {
-  /** Client-side id for keying/selection in the popup. NOT a download id. */
   id: string;
   mediaType: MediaType;
-  /** Best resolvable source — for images, the highest-res we could find. */
   sourceUrl: string;
-  /** Smaller image for the popup preview; falls back to sourceUrl. */
   thumbnailUrl?: string;
-  /** Suggested filename, no path. */
   filename: string;
-  /** Page the media came from — captured at extraction time. */
   pageUrl: string;
-  /** @handle, display only. */
   source?: string;
   width?: number;
   height?: number;
+  variants?: MediaVariant[];
 }
 
 export interface MediaExtractor<Raw = unknown> {
