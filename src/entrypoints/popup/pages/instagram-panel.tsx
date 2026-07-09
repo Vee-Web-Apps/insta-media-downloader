@@ -129,13 +129,17 @@ function InstagramPanel() {
           >
             {s.label}
           </button>
-          <button
-            onClick={() => setExpandedId(isOpen ? null : d.id)}
-            aria-label="More options"
-            className="bg-neutral-900/80 px-2 py-1 text-white transition-colors hover:bg-neutral-900"
-          >
-            •••
-          </button>
+          {/* Resolution picker is image-only; videos rarely vary in dimension,
+              so they stay a single full-width Download with no ••• affordance. */}
+          {d.mediaType === "image" && (
+            <button
+              onClick={() => setExpandedId(isOpen ? null : d.id)}
+              aria-label="More options"
+              className="bg-neutral-900/80 px-2 py-1 text-white transition-colors hover:bg-neutral-900"
+            >
+              •••
+            </button>
+          )}
         </div>
       </li>,
     );
@@ -147,8 +151,8 @@ function InstagramPanel() {
           <DetailRow
             d={expanded}
             rec={recordFor(expanded)}
-            onDownload={() =>
-              void startDownload(expanded, settings.askWhereToSave)
+            onDownload={(variant) =>
+              void startDownload(expanded, settings.askWhereToSave, variant)
             }
             onClose={() => setExpandedId(null)}
           />

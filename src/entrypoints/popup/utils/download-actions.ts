@@ -1,5 +1,5 @@
 import { type DownloadRecord } from "@/storage/downloads";
-import type { MediaDescriptor } from "@/content/types";
+import type { MediaDescriptor, MediaVariant } from "@/content/types";
 import { sendMessage } from "@/messaging/contract";
 
 interface TileStatus {
@@ -26,16 +26,25 @@ export function statusInfo(rec: DownloadRecord | undefined): TileStatus {
   }
 }
 
+function withDimensions(filename: string, v: MediaVariant): string {
+  const suffix = `_${v.width}x${v.height}`;
+  const dot = filename.lastIndexOf(".");
+  return dot === -1
+    ? filename + suffix
+    : filename.slice(0, dot) + suffix + filename.slice(dot);
+}
+
 export function startDownload(
   d: MediaDescriptor,
   saveAs: boolean,
+  variant?: MediaVariant,
 ): Promise<unknown> {
   return sendMessage({
     type: "downloads/start",
     payload: {
-      sourceUrl: d.sourceUrl,
+      sourceUrl: variant?.url ?? d.sourceUrl,
       mediaType: d.mediaType,
-      filename: d.filename,
+      filename: variant ? withDimensions(d.filename, variant) : d.filename,
       source: d.source,
       pageUrl: d.pageUrl,
     },

@@ -1,11 +1,11 @@
-import type { MediaDescriptor } from "@/content/types";
+import type { MediaDescriptor, MediaVariant } from "@/content/types";
 import type { DownloadRecord } from "@/storage/downloads";
 import { statusInfo } from "../utils/download-actions";
 
 interface DetailRowProps {
   d: MediaDescriptor;
   rec: DownloadRecord | undefined;
-  onDownload: () => void;
+  onDownload: (variant?: MediaVariant) => void;
   onClose: () => void;
 }
 
@@ -51,21 +51,38 @@ function DetailRow({ d, rec, onDownload, onClose }: DetailRowProps) {
         )}
       </div>
 
-      {/* Resolution list slots in here later — one button per variant.
-          For now: a single best-res download / re-download. */}
-      <div className="mt-3">
-        <button
-          onClick={onDownload}
-          disabled={s.active}
-          className="w-full rounded-md bg-violet-600 py-1.5 text-xs font-medium text-white transition-colors hover:bg-violet-700 disabled:bg-neutral-300"
-        >
-          {s.done
-            ? "Download again"
-            : s.label === "Retry"
-              ? "Retry"
-              : "Download"}
-        </button>
-      </div>
+      {d.variants && d.variants.length > 1 ? (
+        <div className="mt-3 space-y-1.5">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+            Choose resolution
+          </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {d.variants.map((v) => (
+              <button
+                key={`${v.width}x${v.height}`}
+                onClick={() => onDownload(v)}
+                className="rounded-md border border-neutral-200 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+              >
+                {v.width}×{v.height}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3">
+          <button
+            onClick={() => onDownload()}
+            disabled={s.active}
+            className="w-full rounded-md bg-violet-600 py-1.5 text-xs font-medium text-white transition-colors hover:bg-violet-700 disabled:bg-neutral-300"
+          >
+            {s.done
+              ? "Download again"
+              : s.label === "Retry"
+                ? "Retry"
+                : "Download"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

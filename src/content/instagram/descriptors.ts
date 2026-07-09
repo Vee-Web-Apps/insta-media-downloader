@@ -1,10 +1,23 @@
 import { type Leaf, type Candidate, VIDEO } from "./types";
-import type { MediaDescriptor } from "../types";
+import type { MediaDescriptor, MediaVariant } from "../types";
 
 const best = (arr?: Candidate[]): Candidate | undefined =>
   arr && arr.length
     ? arr.reduce((a, b) => ((b.width ?? 0) > (a.width ?? 0) ? b : a))
     : undefined;
+
+const toVariants = (arr?: Candidate[]): MediaVariant[] => {
+  const seen = new Set<string>();
+  const out: MediaVariant[] = [];
+  for (const c of arr ?? []) {
+    if (c.width == null || c.height == null) continue;
+    const key = `${c.width}x${c.height}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ url: c.url, width: c.width, height: c.height });
+  }
+  return out.sort((a, b) => b.width * b.height - a.width * a.height);
+};
 
 const extFromUrl = (url: string, fallback: string): string => {
   try {
@@ -37,7 +50,6 @@ function toDescriptor(leaf: Leaf, href: string): MediaDescriptor | undefined {
     : best(node.image_versions2?.candidates);
   if (!picked?.url) return undefined;
 
-  // For videos, the cover frame (image_versions2) makes a good thumbnail.
   const thumb = isVideo
     ? best(node.image_versions2?.candidates)?.url
     : picked.url;
@@ -45,8 +57,11 @@ function toDescriptor(leaf: Leaf, href: string): MediaDescriptor | undefined {
   return {
     id: crypto.randomUUID(),
     mediaType: isVideo ? "video" : "image",
-    sourceUrl: picked.url,
+    sourceUrl: picked.url, // still the default best — one-click + bulk unchanged
     thumbnailUrl: thumb,
+    variants: isVideo
+      ? undefined
+      : toVariants(node.image_versions2?.candidates),
     filename: makeFilename(
       picked.url,
       who,
