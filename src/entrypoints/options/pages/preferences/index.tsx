@@ -42,12 +42,6 @@ function Preferences() {
             on={settings.askWhereToSave}
             onChange={(v) => void update({ askWhereToSave: v })}
           />
-          <ToggleRow
-            label="Prefer highest available quality"
-            description="Grab the largest resolution Instagram serves."
-            on={settings.preferHighestQuality}
-            onChange={(v) => void update({ preferHighestQuality: v })}
-          />
         </div>
       </div>
 
