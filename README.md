@@ -8,7 +8,7 @@ and Tailwind CSS v4. Beyond being a working downloader, it is built to
 starting point for future extensions.
 
 For how the system is put together and _why_, see
-[`ARCHITECTURE.md`](./ARCHITECTURE.md). This README covers what it does and how to
+[`ARCHITECTURE.md`](./docs/ARCHITECTURE.md). This README covers what it does and how to
 run it.
 
 ## Features
@@ -53,10 +53,10 @@ run it.
 
 Install dependencies. If you use nvm, sync to the pinned Node version first:
 
-​`bash
+```bash
 nvm use      # optional — reads .nvmrc
 npm install
-​`
+```
 
 Start the dev server. WXT launches Chrome with the extension already loaded and
 hot-reloads on change — you do **not** need to load it unpacked manually in dev:
