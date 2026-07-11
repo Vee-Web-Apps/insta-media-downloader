@@ -6,6 +6,15 @@ const best = (arr?: Candidate[]): Candidate | undefined =>
     ? arr.reduce((a, b) => ((b.width ?? 0) > (a.width ?? 0) ? b : a))
     : undefined;
 
+const smallest = (arr?: Candidate[]): Candidate | undefined => {
+  if (!arr || !arr.length) return undefined;
+  const sized = arr.filter((c) => c.width != null);
+  const pool = sized.length ? sized : arr;
+  return pool.reduce((a, b) =>
+    (b.width ?? Infinity) < (a.width ?? Infinity) ? b : a,
+  );
+};
+
 const toVariants = (arr?: Candidate[]): MediaVariant[] => {
   const seen = new Set<string>();
   const out: MediaVariant[] = [];
@@ -50,9 +59,7 @@ function toDescriptor(leaf: Leaf, href: string): MediaDescriptor | undefined {
     : best(node.image_versions2?.candidates);
   if (!picked?.url) return undefined;
 
-  const thumb = isVideo
-    ? best(node.image_versions2?.candidates)?.url
-    : picked.url;
+  const thumb = smallest(node.image_versions2?.candidates)?.url;
 
   return {
     id: crypto.randomUUID(),
