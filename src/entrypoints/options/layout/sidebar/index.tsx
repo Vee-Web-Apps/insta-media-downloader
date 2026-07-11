@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/constants/app";
 import Menu from "./menu";
 import ThemeSwitcher from "./theme-switcher";
 
@@ -14,9 +15,7 @@ function Sidebar({ active, onNavigate }: SidebarProps) {
       <div className="flex items-center gap-3 px-5 py-5">
         <img src="/icon/logo.png" className="h-8 w-8" />
         <div>
-          <div className="text-sm font-semibold leading-tight">
-            Instagram Media Downloader
-          </div>
+          <div className="text-sm font-semibold leading-tight">{APP_NAME}</div>
           <div className="text-xs text-neutral-500">v{version}</div>
         </div>
       </div>

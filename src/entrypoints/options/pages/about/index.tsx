@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/constants/app";
 import { ExternalLinkIcon } from "@/components/icons";
 import SectionHeader from "../../components/section-header";
 
@@ -11,7 +12,7 @@ function About() {
       <div className="flex items-center gap-4 rounded-xl border border-neutral-200 p-5 dark:border-neutral-800">
         <img src="/icon/logo.png" className="h-8 w-8" />
         <div>
-          <div className="font-semibold">Instagram Media Downloader</div>
+          <div className="font-semibold">{APP_NAME}</div>
           <div className="text-sm text-neutral-500">Version {version}</div>
         </div>
       </div>
