@@ -44,7 +44,7 @@ function DetailRow({ d, rec, onDownload, onClose }: DetailRowProps) {
         {s.active && (
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200">
             <div
-              className="h-full bg-violet-500"
+              className="h-full bg-brand-500"
               style={{ width: `${s.pct}%` }}
             />
           </div>
@@ -61,7 +61,7 @@ function DetailRow({ d, rec, onDownload, onClose }: DetailRowProps) {
               <button
                 key={`${v.width}x${v.height}`}
                 onClick={() => onDownload(v)}
-                className="rounded-md border border-neutral-200 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+                className="rounded-md border border-neutral-200 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
               >
                 {v.width}×{v.height}
               </button>
@@ -73,7 +73,7 @@ function DetailRow({ d, rec, onDownload, onClose }: DetailRowProps) {
           <button
             onClick={() => onDownload()}
             disabled={s.active}
-            className="w-full rounded-md bg-violet-600 py-1.5 text-xs font-medium text-white transition-colors hover:bg-violet-700 disabled:bg-neutral-300"
+            className="w-full rounded-md bg-brand-600 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-700 disabled:bg-neutral-300"
           >
             {s.done
               ? "Download again"

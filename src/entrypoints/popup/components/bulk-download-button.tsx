@@ -38,7 +38,7 @@ function BulkDownloadButton({
   if (running) {
     return (
       <div className="flex items-center gap-2">
-        <div className="flex-1 rounded-lg bg-violet-600/70 py-1.5 text-center text-xs font-medium text-white">
+        <div className="flex-1 rounded-lg bg-brand-600/70 py-1.5 text-center text-xs font-medium text-white">
           Downloading {Math.min(done + 1, total)} of {total}…
         </div>
         <button
@@ -79,7 +79,7 @@ function BulkDownloadButton({
             setConfirming(false);
             onRun();
           }}
-          className="rounded-md bg-violet-600 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-violet-700"
+          className="rounded-md bg-brand-600 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-brand-700"
         >
           Download
         </button>
@@ -92,7 +92,7 @@ function BulkDownloadButton({
       onClick={() =>
         pendingCount > CONFIRM_THRESHOLD ? setConfirming(true) : onRun()
       }
-      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 py-1.5 text-xs font-medium text-white transition-colors hover:bg-violet-700"
+      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-700"
     >
       <DownloadIcon className="h-3.5 w-3.5" />
       Download all ({pendingCount})

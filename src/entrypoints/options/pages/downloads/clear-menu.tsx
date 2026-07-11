@@ -26,7 +26,7 @@ function ConfirmPanel({
       <div className="mt-3 flex justify-end gap-2">
         <button
           onClick={onCancel}
-          className="rounded-md px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="rounded-md px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-300 dark:hover:bg-neutral-800"
         >
           Cancel
         </button>
@@ -36,7 +36,7 @@ function ConfirmPanel({
             "rounded-md px-3 py-1.5 text-xs font-medium text-white outline-none transition-colors focus-visible:ring-2",
             destructive
               ? "bg-rose-600 hover:bg-rose-700 focus-visible:ring-rose-500"
-              : "bg-violet-600 hover:bg-violet-700 focus-visible:ring-violet-500",
+              : "bg-brand-600 hover:bg-brand-700 focus-visible:ring-brand-500",
           ].join(" ")}
         >
           {confirmLabel}
@@ -100,7 +100,7 @@ function ClearMenu() {
         disabled={total === 0}
         aria-haspopup="menu"
         aria-expanded={view !== "closed"}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 disabled:opacity-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
       >
         <TrashIcon className="h-3.5 w-3.5" />
         Clear

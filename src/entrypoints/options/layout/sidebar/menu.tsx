@@ -17,9 +17,9 @@ function Menu({ active, onNavigate }: MenuProps) {
             onClick={() => onNavigate(item.id)}
             className={[
               "mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors",
-              "focus-visible:ring-2 focus-visible:ring-violet-500",
+              "focus-visible:ring-2 focus-visible:ring-brand-500",
               isActive
-                ? "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300"
+                ? "bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"
                 : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800",
             ].join(" ")}
           >

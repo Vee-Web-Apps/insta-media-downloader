@@ -20,8 +20,8 @@ function ToggleRow({ label, description, on, onChange }: ToggleRowProps) {
         onClick={() => onChange(!on)}
         className={[
           "relative h-6 w-11 shrink-0 rounded-full outline-none transition-colors",
-          "focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900",
-          on ? "bg-violet-600" : "bg-neutral-300 dark:bg-neutral-700",
+          "focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900",
+          on ? "bg-brand-600" : "bg-neutral-300 dark:bg-neutral-700",
         ].join(" ")}
       >
         <span
