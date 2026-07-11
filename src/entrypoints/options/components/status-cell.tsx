@@ -1,5 +1,5 @@
 import { type DownloadStatus } from "@/storage/downloads";
-import { STATUS_STYLES } from "../../../contants/download";
+import { STATUS_STYLES } from "../../../constants/download";
 
 interface StatusCellProps {
   status: DownloadStatus;
