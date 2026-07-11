@@ -14,27 +14,6 @@ function Svg(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function Logo(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" {...props}>
-      <rect width="40" height="40" rx="11" fill="#7c3aed" />
-      <path
-        d="M20 11v13m0 0 5-5m-5 5-5-5"
-        stroke="#fff"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M13 28h14"
-        stroke="#fff"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function HistoryIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Svg {...props}>
