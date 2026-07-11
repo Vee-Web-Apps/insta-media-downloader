@@ -84,7 +84,7 @@ function InstagramPanel() {
         className={[
           "group relative overflow-hidden rounded-lg border transition-colors",
           isOpen
-            ? "border-violet-400 ring-2 ring-violet-300"
+            ? "border-brand-400 ring-2 ring-brand-300"
             : "border-neutral-100",
         ].join(" ")}
       >
@@ -100,7 +100,7 @@ function InstagramPanel() {
         {s.active && (
           <div className="absolute inset-x-0 top-0 h-1 bg-black/20">
             <div
-              className="h-full bg-violet-500"
+              className="h-full bg-brand-500"
               style={{ width: `${s.pct}%` }}
             />
           </div>
@@ -129,8 +129,8 @@ function InstagramPanel() {
               s.done
                 ? "bg-emerald-600/90"
                 : s.active
-                  ? "bg-violet-500/90"
-                  : "bg-violet-600/90 hover:bg-violet-700/90",
+                  ? "bg-brand-500/90"
+                  : "bg-brand-600/90 hover:bg-brand-700/90",
             ].join(" ")}
           >
             {s.label}

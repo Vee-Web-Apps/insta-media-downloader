@@ -19,7 +19,7 @@ export default function App() {
         <span className="text-sm font-semibold">Instagram Downloader</span>
         <button
           onClick={openDashboard}
-          className="rounded-md px-2 py-1 text-xs font-medium text-violet-700 transition-colors hover:bg-violet-50"
+          className="rounded-md px-2 py-1 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-50"
         >
           Dashboard →
         </button>

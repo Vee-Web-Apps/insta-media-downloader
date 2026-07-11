@@ -28,7 +28,7 @@ function RecentDownloads() {
                 <a
                   onClick={() => void openDownload(r)}
                   title="Open file"
-                  className="truncate text-left font-mono text-xs text-violet-600 hover:underline dark:text-violet-400 cursor-pointer"
+                  className="truncate text-left font-mono text-xs text-brand-600 hover:underline dark:text-brand-400 cursor-pointer"
                 >
                   {r.filename}
                 </a>

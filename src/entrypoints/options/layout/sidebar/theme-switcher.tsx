@@ -27,9 +27,9 @@ function ThemeSwitcher() {
             aria-pressed={theme === value}
             className={[
               "flex flex-1 items-center justify-center rounded-md py-1.5 outline-none transition-colors",
-              "focus-visible:ring-2 focus-visible:ring-violet-500",
+              "focus-visible:ring-2 focus-visible:ring-brand-500",
               theme === value
-                ? "bg-neutral-100 text-violet-700 dark:bg-neutral-800 dark:text-violet-300"
+                ? "bg-neutral-100 text-brand-700 dark:bg-neutral-800 dark:text-brand-300"
                 : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200",
             ].join(" ")}
           >

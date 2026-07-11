@@ -49,7 +49,7 @@ function TypeFilter({ value, onChange }: TypeFilterProps) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
       >
         <FilterIcon className="h-3.5 w-3.5" />
         {current.label}
@@ -70,7 +70,7 @@ function TypeFilter({ value, onChange }: TypeFilterProps) {
                 className={[
                   "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs outline-none transition-colors focus-visible:bg-neutral-100 dark:focus-visible:bg-neutral-800",
                   active
-                    ? "bg-neutral-100 font-medium text-violet-700 dark:bg-neutral-800 dark:text-violet-300"
+                    ? "bg-neutral-100 font-medium text-brand-700 dark:bg-neutral-800 dark:text-brand-300"
                     : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800",
                 ].join(" ")}
               >

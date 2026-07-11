@@ -58,7 +58,7 @@ function SourceFilter({ value, onChange }: SourceFilterProps) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex max-w-[12rem] items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        className="inline-flex max-w-[12rem] items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
       >
         <FilterIcon className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">{value ?? "All sources"}</span>
@@ -72,7 +72,7 @@ function SourceFilter({ value, onChange }: SourceFilterProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search source…"
-            className="mb-1 block w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 dark:border-neutral-700 dark:bg-neutral-900"
+            className="mb-1 block w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-700 dark:bg-neutral-900"
           />
 
           <div className="max-h-64 overflow-y-auto">
@@ -84,7 +84,7 @@ function SourceFilter({ value, onChange }: SourceFilterProps) {
               className={[
                 itemBase,
                 value === undefined
-                  ? "bg-neutral-100 font-medium text-violet-700 dark:bg-neutral-800 dark:text-violet-300"
+                  ? "bg-neutral-100 font-medium text-brand-700 dark:bg-neutral-800 dark:text-brand-300"
                   : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800",
               ].join(" ")}
             >
@@ -101,7 +101,7 @@ function SourceFilter({ value, onChange }: SourceFilterProps) {
                 className={[
                   itemBase,
                   s === value
-                    ? "bg-neutral-100 font-medium text-violet-700 dark:bg-neutral-800 dark:text-violet-300"
+                    ? "bg-neutral-100 font-medium text-brand-700 dark:bg-neutral-800 dark:text-brand-300"
                     : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800",
                 ].join(" ")}
               >

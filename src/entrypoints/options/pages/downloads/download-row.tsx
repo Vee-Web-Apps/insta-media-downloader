@@ -40,13 +40,13 @@ function DownloadRow({ row, onSourceClick }: DownloadRowProps) {
             <div className="flex shrink-0 items-center gap-2">
               <button
                 onClick={() => setConfirming(false)}
-                className="rounded-md px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                className="rounded-md px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-300 dark:hover:bg-neutral-800"
               >
                 Cancel
               </button>
               <button
                 onClick={() => void removeRecord(row)}
-                className="rounded-md border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                className="rounded-md border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
               >
                 Remove from list
               </button>
@@ -87,7 +87,7 @@ function DownloadRow({ row, onSourceClick }: DownloadRowProps) {
             <a
               onClick={() => void openDownload(row)}
               title="Open file"
-              className="truncate font-mono text-xs text-violet-600 hover:underline focus-visible:underline focus-visible:outline-none dark:text-violet-400 cursor-pointer"
+              className="truncate font-mono text-xs text-brand-600 hover:underline focus-visible:underline focus-visible:outline-none dark:text-brand-400 cursor-pointer"
             >
               {row.filename}
             </a>
@@ -110,7 +110,7 @@ function DownloadRow({ row, onSourceClick }: DownloadRowProps) {
           <button
             onClick={() => onSourceClick?.(row.source!)}
             title={`Filter by ${row.source}`}
-            className="rounded outline-none transition-colors hover:text-violet-600 hover:underline focus-visible:ring-2 focus-visible:ring-violet-500 dark:hover:text-violet-400"
+            className="rounded outline-none transition-colors hover:text-brand-600 hover:underline focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:text-brand-400"
           >
             {row.source}
           </button>
@@ -129,7 +129,7 @@ function DownloadRow({ row, onSourceClick }: DownloadRowProps) {
           onClick={() => setConfirming(true)}
           aria-label="Delete download"
           title="Delete"
-          className="rounded p-1.5 text-neutral-400 outline-none transition-colors hover:bg-neutral-200 hover:text-neutral-700 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-violet-500 group-hover:opacity-100 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
+          className="rounded p-1.5 text-neutral-400 outline-none transition-colors hover:bg-neutral-200 hover:text-neutral-700 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 group-hover:opacity-100 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
         >
           <TrashIcon className="h-4 w-4" />
         </button>

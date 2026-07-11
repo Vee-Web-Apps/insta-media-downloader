@@ -26,7 +26,7 @@ function TypeToggle({ value, onChange }: TypeToggleProps) {
             className={[
               "flex flex-1 items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium transition-colors",
               active
-                ? "bg-violet-600 text-white"
+                ? "bg-brand-600 text-white"
                 : "text-neutral-500 hover:text-neutral-800",
             ].join(" ")}
           >

@@ -10,7 +10,7 @@ export const STATUS_STYLES: Record<
   },
   downloading: {
     label: "Downloading",
-    cls: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
+    cls: "bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300",
   },
   paused: {
     label: "Paused",

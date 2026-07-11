@@ -25,7 +25,7 @@ function StatusCell({ status, received, total }: StatusCellProps) {
               className={
                 status === "paused"
                   ? "h-full bg-amber-400"
-                  : "h-full bg-violet-500"
+                  : "h-full bg-brand-500"
               }
               style={{ width: `${pct}%` }}
             />

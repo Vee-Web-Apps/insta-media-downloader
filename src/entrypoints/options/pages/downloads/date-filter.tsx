@@ -64,7 +64,7 @@ function DateFilter({ from, to, onChange }: DateFilterProps) {
   const active = from !== undefined || to !== undefined;
 
   const inputCls =
-    "mt-1 block w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 dark:border-neutral-700 dark:bg-neutral-900";
+    "mt-1 block w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-700 dark:bg-neutral-900";
 
   return (
     <div className="relative" ref={ref}>
@@ -73,9 +73,9 @@ function DateFilter({ from, to, onChange }: DateFilterProps) {
         aria-haspopup="dialog"
         aria-expanded={open}
         className={[
-          "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-violet-500",
+          "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500",
           active
-            ? "border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300"
+            ? "border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
             : "border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800",
         ].join(" ")}
       >
@@ -110,7 +110,7 @@ function DateFilter({ from, to, onChange }: DateFilterProps) {
           {active && (
             <button
               onClick={() => onChange(undefined, undefined)}
-              className="mt-3 w-full rounded-md px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              className="mt-3 w-full rounded-md px-3 py-1.5 text-xs font-medium text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               Clear dates
             </button>
