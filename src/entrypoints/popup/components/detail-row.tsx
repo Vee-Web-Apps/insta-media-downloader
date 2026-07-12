@@ -1,5 +1,6 @@
 import type { MediaDescriptor, MediaVariant } from "@/content/types";
 import type { DownloadRecord } from "@/storage/downloads";
+import Thumbnail from "./thumbnail";
 import { statusInfo } from "../utils/download-actions";
 
 interface DetailRowProps {
@@ -15,9 +16,9 @@ function DetailRow({ d, rec, onDownload, onClose }: DetailRowProps) {
   return (
     <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3">
       <div className="flex items-start gap-3">
-        <img
+        <Thumbnail
           src={d.thumbnailUrl ?? d.sourceUrl}
-          alt=""
+          type={d.mediaType}
           className="h-12 w-12 shrink-0 rounded object-cover"
         />
         <div className="min-w-0 flex-1">

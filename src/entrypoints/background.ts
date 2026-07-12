@@ -16,6 +16,23 @@ function basename(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
 }
 
+/** Fetch a thumbnail the popup can't embed (CORP-blocked) and return it as a
+ *  data URL. Host permission for the CDN grants the cross-origin read that CORP
+ *  denies the <img> embed. Thumbnails are tiny, so the byte loop is fine. */
+async function proxyThumbnail(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    let binary = "";
+    for (const b of bytes) binary += String.fromCharCode(b);
+    const type = res.headers.get("content-type") ?? "image/jpeg";
+    return `data:${type};base64,${btoa(binary)}`;
+  } catch {
+    return null;
+  }
+}
+
 export default defineBackground(() => {
   let pollTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -238,6 +255,8 @@ export default defineBackground(() => {
         return enqueue(message.items, message.intervalSeconds);
       case "downloads/queue-cancel":
         return cancelQueue();
+      case "thumbnail/fetch":
+        return proxyThumbnail(message.url);
     }
   });
 
