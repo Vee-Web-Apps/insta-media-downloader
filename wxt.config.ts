@@ -12,7 +12,11 @@ export default defineConfig({
     description:
       "Save any Instagram photo, video, or reel straight to your device",
     permissions: ["storage", "downloads", "downloads.open", "scripting"],
-    host_permissions: ["*://*.instagram.com/*"],
+    host_permissions: [
+      "*://*.instagram.com/*",
+      "https://*.fbcdn.net/*",
+      "https://*.cdninstagram.com/*",
+    ],
     action: {
       default_title: "Instagram Media Downloader",
       default_icon: {

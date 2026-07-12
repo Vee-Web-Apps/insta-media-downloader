@@ -12,6 +12,7 @@ import { enqueueDownloads, cancelQueue } from "@/utils/queue-actions";
 import MediaBadge from "../components/media-badge";
 import TypeToggle, { type MediaFilter } from "../components/type-toggle";
 import BulkDownloadButton from "../components/bulk-download-button";
+import Thumbnail from "../components/thumbnail";
 import { useQueue } from "@/hooks/useQueue";
 
 const COLS = 3;
@@ -88,9 +89,9 @@ function InstagramPanel() {
             : "border-neutral-100",
         ].join(" ")}
       >
-        <img
+        <Thumbnail
           src={d.thumbnailUrl ?? d.sourceUrl}
-          alt=""
+          type={d.mediaType}
           className="aspect-square w-full object-cover"
         />
 
