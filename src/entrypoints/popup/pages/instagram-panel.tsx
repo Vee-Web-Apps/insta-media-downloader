@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { MediaDescriptor } from "@/content/types";
 import { extractActiveTabMedia } from "@/content/run-extractor";
 import { DownloadRecord } from "@/storage/downloads";
@@ -14,6 +14,8 @@ import TypeToggle, { type MediaFilter } from "../components/type-toggle";
 import BulkDownloadButton from "../components/bulk-download-button";
 import Thumbnail from "../components/thumbnail";
 import { useQueue } from "@/hooks/useQueue";
+import { useSettings } from "@/hooks/useSettings";
+import { useDownloads } from "@/hooks/useDownloads";
 
 const COLS = 3;
 
