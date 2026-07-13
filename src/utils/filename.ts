@@ -1,4 +1,5 @@
 import type { MediaDescriptor, MediaVariant } from "@/content/types";
+import type { ImageFormat } from "@/storage/settings";
 
 /** Recognized template tokens. Anything else in a template is literal text. */
 export interface FilenameTokens {
@@ -58,26 +59,34 @@ export function extFromUrl(url: string, fallback: string): string {
  * template, then appends the carousel index (multi-item posts) and, for a chosen
  * variant, its dimensions — so distinct files never share a name — then the
  * extension. Falls back to `username_id` if the template renders to nothing.
+ *
+ * When imageFormat forces a conversion (jpg/png), the extension follows the
+ * converted bytes, not the source URL — otherwise a transcoded PNG would keep a
+ * .jpg name and mislabel the file. Videos and "original" keep the URL-derived
+ * extension.
  */
 export function buildFilename(
   d: MediaDescriptor,
   template: string,
   variant?: MediaVariant,
+  imageFormat: ImageFormat = "original",
 ): string {
   const url = variant?.url ?? d.sourceUrl;
-  const ext = extFromUrl(url, d.mediaType === "video" ? "mp4" : "jpg");
+
+  const convert = d.mediaType === "image" && imageFormat !== "original";
+  const ext = convert
+    ? imageFormat // "jpg" | "png"
+    : extFromUrl(url, d.mediaType === "video" ? "mp4" : "jpg");
+
   const { date, time } = nowParts();
   const username = (d.source ?? "instagram").replace(/^@/, "");
   const id = d.code ?? "media";
-
   const rendered = sanitizeFilename(
     renderTemplate(template, { username, date, time, id }),
   );
-
   let base =
     rendered || sanitizeFilename(`${username}_${id}`) || "instagram_media";
   if (d.carouselIndex !== undefined) base += `_${d.carouselIndex}`;
   if (variant) base += `_${variant.width}x${variant.height}`;
-
   return `${base}.${ext}`;
 }

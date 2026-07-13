@@ -1,5 +1,13 @@
 export type ImageFormat = "original" | "jpg" | "png";
 
+export const IMAGE_FORMAT_MIME: Record<
+  Exclude<ImageFormat, "original">,
+  string
+> = {
+  jpg: "image/jpeg",
+  png: "image/png",
+};
+
 export interface Settings {
   hoverButton: boolean;
   askWhereToSave: boolean;

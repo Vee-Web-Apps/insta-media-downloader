@@ -124,6 +124,7 @@ function InstagramPanel() {
                 d,
                 settings.askWhereToSave,
                 settings.filenameTemplate,
+                settings.imageFormat,
               )
             }
             disabled={s.done || s.active}
@@ -165,6 +166,7 @@ function InstagramPanel() {
                 expanded,
                 settings.askWhereToSave,
                 settings.filenameTemplate,
+                settings.imageFormat,
                 variant,
               )
             }
@@ -205,6 +207,7 @@ function InstagramPanel() {
                 pendingItems,
                 settings.filenameTemplate,
                 settings.bulkIntervalSeconds,
+                settings.imageFormat,
               )
             }
             onCancel={() => void cancelQueue()}
