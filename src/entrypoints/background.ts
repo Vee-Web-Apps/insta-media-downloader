@@ -319,15 +319,82 @@ export default defineBackground(() => {
     }
   });
 
-  // If the worker restarted mid-download, pick polling back up.
-  void browser.downloads.search({ state: "in_progress" }).then((items) => {
-    if (items.length > 0) ensurePolling();
-  });
+  // --- Startup reconciliation ---------------------------------------------
 
-  void getQueue().then((q) => {
-    if (q.status === "canceling")
-      void setQueue({ items: [], status: "idle", total: 0 });
-    else if (q.status === "running" && q.items.length > 0)
+  /**
+   * When the service worker dies mid-download, browser.downloads.onChanged
+   * events fire into the void. Records at `downloading` / `paused` / `queued`
+   * are stranded — the UI shows them as in-flight forever. On restart, walk
+   * every non-terminal record, ask the browser what it actually knows about
+   * each one, and reconcile.
+   *
+   * Cases per record:
+   *   - has chromeId + browser says "complete"     → patch to completed
+   *   - has chromeId + browser says "interrupted"  → patch to failed/canceled
+   *   - has chromeId + browser says "in_progress"  → leave; polling picks up
+   *   - has chromeId + browser has no record       → orphaned; patch to failed
+   *   - no chromeId (never got past create())      → orphaned; patch to failed
+   *
+   * Uses list() — a full store scan — but runs once per worker lifetime at
+   * boot, not on any render path.
+   */
+  async function reconcileStuckRecords(): Promise<void> {
+    const all = await list();
+    const stuck = all.filter(
+      (r) =>
+        r.status === "downloading" ||
+        r.status === "paused" ||
+        r.status === "queued",
+    );
+    if (stuck.length === 0) return;
+
+    for (const rec of stuck) {
+      if (rec.chromeId === undefined) {
+        await patch(rec.id, { status: "failed", error: "orphaned" });
+        continue;
+      }
+
+      const [item] = await browser.downloads.search({ id: rec.chromeId });
+
+      if (!item) {
+        // Browser erased its record while we were dead. Nothing to recover.
+        await patch(rec.id, { status: "failed", error: "orphaned" });
+        continue;
+      }
+
+      if (item.state === "complete") {
+        await patch(rec.id, {
+          status: "completed",
+          received: item.bytesReceived,
+          total:
+            item.totalBytes > 0
+              ? item.totalBytes
+              : item.fileSize > 0
+                ? item.fileSize
+                : item.bytesReceived,
+        });
+      } else if (item.state === "interrupted") {
+        await patch(rec.id, {
+          status: item.error === "USER_CANCELED" ? "canceled" : "failed",
+          error: item.error,
+        });
+      }
+      // state === "in_progress": leave alone. ensurePolling() below covers it.
+    }
+  }
+
+  // Kick off the reconciliation sweep, then resume polling / queue as before.
+  void (async () => {
+    await reconcileStuckRecords();
+
+    const inFlight = await browser.downloads.search({ state: "in_progress" });
+    if (inFlight.length > 0) ensurePolling();
+
+    const q = await getQueue();
+    if (q.status === "canceling") {
+      await setQueue({ items: [], status: "idle", total: 0 });
+    } else if (q.status === "running" && q.items.length > 0) {
       void ensureProcessing();
-  });
+    }
+  })();
 });
