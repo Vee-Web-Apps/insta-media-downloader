@@ -15,14 +15,15 @@ import BulkDownloadButton from "../components/bulk-download-button";
 import Thumbnail from "../components/thumbnail";
 import { useQueue } from "@/hooks/useQueue";
 import { useSettings } from "@/hooks/useSettings";
-import { useDownloads } from "@/hooks/useDownloads";
+import { useDownloadsBySourceUrls } from "@/hooks/useDownloadsBySourceUrls";
 
 const COLS = 3;
 
 function InstagramPanel() {
   const { settings } = useSettings();
-  const { downloads } = useDownloads();
   const [media, setMedia] = useState<MediaDescriptor[] | null>(null);
+  const urls = media?.map((d) => d.sourceUrl) ?? [];
+  const { records } = useDownloadsBySourceUrls(urls);
   const [expandedId, setExpandedId] = useState<string | null>(null); // accordion
   const [filter, setFilter] = useState<MediaFilter>("all");
   const { queue } = useQueue();
@@ -34,7 +35,7 @@ function InstagramPanel() {
   }, []);
 
   const recordFor = (d: MediaDescriptor): DownloadRecord | undefined =>
-    downloads.find((r) => r.sourceUrl === d.sourceUrl);
+    records.get(d.sourceUrl);
 
   if (media === null)
     return (

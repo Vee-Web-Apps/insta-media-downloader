@@ -1,5 +1,5 @@
 import type { DownloadRecord, MediaType, NewDownload } from "./types";
-import { getDB, STORE, BY_CREATED_AT, BY_SOURCE } from "./db";
+import { getDB, STORE, BY_CREATED_AT, BY_SOURCE, BY_SOURCE_URL } from "./db";
 import { bumpRev } from "./signal";
 
 export { subscribe, type ChangeListener } from "./signal";
@@ -15,6 +15,26 @@ export async function list(): Promise<DownloadRecord[]> {
   return asc.reverse();
 }
 
+/**
+ * Newest `n` records. Cursor-based, stops after n — cost is proportional to n,
+ * not the total store size. Use this when a view only ever shows a fixed head
+ * (e.g. the popup's recent list).
+ */
+export async function latest(n: number): Promise<DownloadRecord[]> {
+  if (n <= 0) return [];
+  const db = await getDB();
+  const out: DownloadRecord[] = [];
+  let cursor = await db
+    .transaction(STORE)
+    .store.index(BY_CREATED_AT)
+    .openCursor(null, "prev");
+  while (cursor && out.length < n) {
+    out.push(cursor.value);
+    cursor = await cursor.continue();
+  }
+  return out;
+}
+
 export async function getByChromeId(
   chromeId: number,
 ): Promise<DownloadRecord | undefined> {
@@ -28,6 +48,39 @@ export async function getByChromeId(
     cursor = await cursor.continue();
   }
   return undefined;
+}
+
+/**
+ * For each URL in `urls`, the newest record with that `sourceUrl`, if any.
+ * Returned as a Map keyed by URL so callers can do O(1) point lookups instead
+ * of scanning an array. URLs with no matching record are absent from the Map.
+ *
+ * "Newest wins" preserves the behavior of the previous list().find() pattern:
+ * list() returns records newest-first, .find() takes the first match.
+ */
+export async function getBySourceUrls(
+  urls: string[],
+): Promise<Map<string, DownloadRecord>> {
+  const out = new Map<string, DownloadRecord>();
+  if (urls.length === 0) return out;
+  const db = await getDB();
+  const index = db.transaction(STORE).store.index(BY_SOURCE_URL);
+  await Promise.all(
+    urls.map(async (url) => {
+      // "prev" gives us the record with the highest id-order match; then we
+      // walk to find the one with the largest createdAt for that URL.
+      let cursor = await index.openCursor(IDBKeyRange.only(url));
+      let newest: DownloadRecord | undefined;
+      while (cursor) {
+        if (!newest || cursor.value.createdAt > newest.createdAt) {
+          newest = cursor.value;
+        }
+        cursor = await cursor.continue();
+      }
+      if (newest) out.set(url, newest);
+    }),
+  );
+  return out;
 }
 
 export async function create(input: NewDownload): Promise<DownloadRecord> {

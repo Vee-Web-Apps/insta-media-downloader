@@ -1,10 +1,9 @@
 import { openDownload } from "@/utils/open-download";
-import { useDownloads } from "@/hooks/useDownloads";
+import { useLatestDownloads } from "@/hooks/useLatestDownloads";
 import { formatDate } from "@/utils/format";
 
 function RecentDownloads() {
-  const { downloads, loading } = useDownloads();
-  const recent = downloads.slice(0, 5);
+  const { records, loading } = useLatestDownloads(5);
 
   return (
     <div className="px-4 py-3">
@@ -13,13 +12,13 @@ function RecentDownloads() {
       </p>
       {loading ? (
         <p className="px-2 py-1.5 text-xs text-neutral-400">Loading…</p>
-      ) : recent.length === 0 ? (
+      ) : records.length === 0 ? (
         <p className="px-2 py-1.5 text-xs text-neutral-400">
           No downloads yet.
         </p>
       ) : (
         <ul className="space-y-1">
-          {recent.map((r) => (
+          {records.map((r) => (
             <li
               key={r.id}
               className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-neutral-50"

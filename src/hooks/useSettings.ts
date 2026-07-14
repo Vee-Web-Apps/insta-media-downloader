@@ -13,7 +13,7 @@ interface UseSettingsResult {
   update: (patch: Partial<Settings>) => Promise<void>;
 }
 
-/** Mirror of useDownloads: read + onChanged subscription. Safe in popup + options. */
+/** Read + onChanged subscription. Safe in popup + options. */
 export function useSettings(): UseSettingsResult {
   const [settings, setLocal] = useState<Settings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
