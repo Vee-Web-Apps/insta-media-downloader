@@ -194,25 +194,6 @@ export default defineBackground(() => {
       await browser.downloads.cancel(rec.chromeId);
   }
 
-  // retry = a fresh download from the persisted source URL (vs resume, which
-  // continues the same paused file).
-  async function retry(id: string): Promise<void> {
-    const rec = await get(id);
-    if (!rec) return;
-    const chromeId = await browser.downloads.download({
-      url: rec.sourceUrl,
-      filename: rec.filename,
-    });
-    await patch(rec.id, {
-      chromeId,
-      status: "downloading",
-      error: undefined,
-      received: 0,
-      total: 0,
-    });
-    ensurePolling();
-  }
-
   /** Resolve once the record reaches a terminal status (or times out). */
   async function waitForTerminal(id: string): Promise<void> {
     const deadline = Date.now() + PER_ITEM_TIMEOUT_MS;
@@ -361,8 +342,6 @@ export default defineBackground(() => {
         return resume(message.id);
       case "downloads/cancel":
         return cancel(message.id);
-      case "downloads/retry":
-        return retry(message.id);
       case "downloads/enqueue":
         return enqueue(
           message.items,
@@ -373,6 +352,12 @@ export default defineBackground(() => {
         return cancelQueue();
       case "thumbnail/fetch":
         return proxyThumbnail(message.url);
+      default: {
+        // If TypeScript ever lets a new Msg variant slip past the switch, this
+        // line stops compiling — the unhandled type won't be assignable to never.
+        const _exhaustive: never = message;
+        return _exhaustive;
+      }
     }
   });
 
