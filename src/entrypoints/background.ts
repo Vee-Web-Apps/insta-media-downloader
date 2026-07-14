@@ -275,15 +275,72 @@ export default defineBackground(() => {
 
   async function processOne(item: NewDownload): Promise<void> {
     const existing = (await list()).find((r) => r.sourceUrl === item.sourceUrl);
-    let id: string;
+
+    // Already downloaded successfully — nothing to do.
     if (existing && existing.status === "completed") return;
+
+    // In-flight (queued / downloading / paused) — reuse and wait for it to finish.
     if (existing && !isTerminal(existing.status)) {
-      id = existing.id;
-    } else {
-      const { imageFormat } = await getQueue(); // ← read persisted format
-      id = await start(item, false, imageFormat);
+      await waitForTerminal(existing.id);
+      return;
     }
+
+    // Two paths converge here:
+    //   (a) No prior record for this URL — mint a new one via start().
+    //   (b) Prior record exists but terminated as failed/canceled — reset it and
+    //       re-run in-place. Reusing the row keeps one URL → one row in history,
+    //       instead of accumulating a fresh row per retry.
+    const { imageFormat } = await getQueue();
+
+    if (existing) {
+      await restartFailed(existing, item, imageFormat);
+      await waitForTerminal(existing.id);
+      return;
+    }
+
+    const id = await start(item, false, imageFormat);
     await waitForTerminal(id);
+  }
+
+  /**
+   * Reset a failed/canceled record and kick off a fresh download in-place.
+   * Same semantics as start()'s happy path — image-format conversion, chromeId
+   * assignment, polling — but reusing the existing record's id and clearing
+   * stale progress/error fields. `item.filename` overrides the record's stored
+   * filename in case the template or image format has changed since the first
+   * attempt.
+   */
+  async function restartFailed(
+    rec: DownloadRecord,
+    item: NewDownload,
+    imageFormat: ImageFormat,
+  ): Promise<void> {
+    try {
+      let downloadUrl = item.sourceUrl;
+
+      if (item.mediaType === "image" && imageFormat !== "original") {
+        const converted = await convertImage(item.sourceUrl, imageFormat);
+        if (converted) downloadUrl = converted;
+      }
+
+      const chromeId = await browser.downloads.download({
+        url: downloadUrl,
+        filename: item.filename,
+        saveAs: false,
+      });
+
+      await patch(rec.id, {
+        chromeId,
+        status: "downloading",
+        filename: item.filename,
+        error: undefined,
+        received: 0,
+        total: 0,
+      });
+      ensurePolling();
+    } catch (e) {
+      await patch(rec.id, { status: "failed", error: String(e) });
+    }
   }
 
   async function cancelQueue(): Promise<void> {
