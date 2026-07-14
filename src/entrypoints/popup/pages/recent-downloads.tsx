@@ -24,13 +24,13 @@ function RecentDownloads() {
               className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-neutral-50"
             >
               {r.status === "completed" ? (
-                <a
+                <button
                   onClick={() => void openDownload(r)}
                   title="Open file"
                   className="truncate text-left font-mono text-xs text-brand-600 hover:underline dark:text-brand-400 cursor-pointer"
                 >
                   {r.filename}
-                </a>
+                </button>
               ) : (
                 <span className="truncate font-mono text-xs text-neutral-700">
                   {r.filename}
