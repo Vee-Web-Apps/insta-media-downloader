@@ -84,13 +84,13 @@ function DownloadRow({ row, onSourceClick }: DownloadRowProps) {
             )}
           </span>
           {openable ? (
-            <a
+            <button
               onClick={() => void openDownload(row)}
               title="Open file"
               className="truncate font-mono text-xs text-brand-600 hover:underline focus-visible:underline focus-visible:outline-none dark:text-brand-400 cursor-pointer"
             >
               {row.filename}
-            </a>
+            </button>
           ) : (
             <span className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
               {row.filename}
