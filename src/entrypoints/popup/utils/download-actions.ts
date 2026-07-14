@@ -2,6 +2,7 @@ import { type DownloadRecord } from "@/storage/downloads";
 import type { MediaDescriptor, MediaVariant } from "@/content/types";
 import { sendMessage } from "@/messaging/contract";
 import { buildFilename } from "@/utils/filename";
+import { ImageFormat } from "@/storage/settings";
 
 interface TileStatus {
   label: string;
@@ -31,6 +32,7 @@ export function startDownload(
   d: MediaDescriptor,
   saveAs: boolean,
   template: string,
+  imageFormat: ImageFormat,
   variant?: MediaVariant,
 ): Promise<unknown> {
   return sendMessage({
@@ -38,10 +40,11 @@ export function startDownload(
     payload: {
       sourceUrl: variant?.url ?? d.sourceUrl,
       mediaType: d.mediaType,
-      filename: buildFilename(d, template, variant),
+      filename: buildFilename(d, template, variant, imageFormat),
       source: d.source,
       pageUrl: d.pageUrl,
     },
+    imageFormat,
     saveAs,
   });
 }

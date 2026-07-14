@@ -1,12 +1,23 @@
 import type { NewDownload } from "@/storage/downloads";
+import type { ImageFormat } from "@/storage/settings";
 
 export type Msg =
-  | { type: "downloads/start"; payload: NewDownload; saveAs?: boolean }
+  | {
+      type: "downloads/start";
+      payload: NewDownload;
+      saveAs?: boolean;
+      imageFormat?: ImageFormat;
+    }
   | { type: "downloads/pause"; id: string }
   | { type: "downloads/resume"; id: string }
   | { type: "downloads/cancel"; id: string }
   | { type: "downloads/retry"; id: string }
-  | { type: "downloads/enqueue"; items: NewDownload[]; intervalSeconds: number }
+  | {
+      type: "downloads/enqueue";
+      items: NewDownload[];
+      intervalSeconds: number;
+      imageFormat?: ImageFormat;
+    }
   | { type: "downloads/queue-cancel" }
   | { type: "thumbnail/fetch"; url: string };
 

@@ -62,6 +62,11 @@ function Preferences() {
             <option value="jpg">JPG</option>
             <option value="png">PNG</option>
           </select>
+          <p className="mt-1.5 text-xs text-neutral-400">
+            Instagram serves JPEG. Converting to PNG is lossless but produces
+            much larger files with no quality gain — choose PNG only if you
+            specifically need it. "Original" keeps the smallest size.
+          </p>
         </div>
 
         <div>

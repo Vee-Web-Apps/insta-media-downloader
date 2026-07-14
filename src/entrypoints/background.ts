@@ -10,10 +10,50 @@ import {
   type NewDownload,
 } from "@/storage/downloads";
 import { getQueue, setQueue } from "@/storage/queue";
+import { IMAGE_FORMAT_MIME, type ImageFormat } from "@/storage/settings";
 import { type Msg } from "@/messaging/contract";
 
 function basename(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
+}
+
+async function convertImage(
+  url: string,
+  format: Exclude<ImageFormat, "original">,
+): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const srcBlob = await res.blob();
+    const bitmap = await createImageBitmap(srcBlob);
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    if (format === "jpg") {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const outBlob = await canvas.convertToBlob({
+      type: IMAGE_FORMAT_MIME[format],
+      quality: format === "jpg" ? 0.92 : undefined,
+    });
+    // Service workers have no URL.createObjectURL — return a data URL instead,
+    // which browser.downloads.download accepts.
+    return await blobToDataUrl(outBlob);
+  } catch {
+    return null;
+  }
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
 }
 
 /** Fetch a thumbnail the popup can't embed (CORP-blocked) and return it as a
@@ -107,11 +147,22 @@ export default defineBackground(() => {
   });
 
   // --- Commands ------------------------------------------------------------
-  async function start(input: NewDownload, saveAs: boolean): Promise<string> {
+  async function start(
+    input: NewDownload,
+    saveAs: boolean,
+    imageFormat: ImageFormat = "original",
+  ): Promise<string> {
     const rec = await create(input);
     try {
+      let downloadUrl = input.sourceUrl;
+
+      if (input.mediaType === "image" && imageFormat !== "original") {
+        const converted = await convertImage(input.sourceUrl, imageFormat);
+        if (converted) downloadUrl = converted;
+      }
+
       const chromeId = await browser.downloads.download({
-        url: input.sourceUrl,
+        url: downloadUrl,
         filename: input.filename,
         saveAs,
       });
@@ -172,21 +223,6 @@ export default defineBackground(() => {
     }
   }
 
-  /** Start one item (or await an already-in-flight one), then wait for it. */
-  async function processOne(item: NewDownload): Promise<void> {
-    // Idempotent on restart: reuse an existing record for this URL rather than
-    // re-issuing a duplicate download.
-    const existing = (await list()).find((r) => r.sourceUrl === item.sourceUrl);
-    let id: string;
-    if (existing && existing.status === "completed") return; // already done
-    if (existing && !isTerminal(existing.status)) {
-      id = existing.id; // resumed mid-flight — just await it
-    } else {
-      id = await start(item, false); // queue always saves straight to folder
-    }
-    await waitForTerminal(id);
-  }
-
   async function ensureProcessing(): Promise<void> {
     if (processing) return;
     processing = true;
@@ -223,6 +259,7 @@ export default defineBackground(() => {
   async function enqueue(
     items: NewDownload[],
     intervalSeconds: number,
+    imageFormat: ImageFormat = "original",
   ): Promise<void> {
     if (items.length === 0) return;
     const intervalMs = Math.max(1000, Math.round(intervalSeconds * 1000));
@@ -231,8 +268,22 @@ export default defineBackground(() => {
       status: "running",
       total: items.length,
       intervalMs,
+      imageFormat,
     });
     void ensureProcessing();
+  }
+
+  async function processOne(item: NewDownload): Promise<void> {
+    const existing = (await list()).find((r) => r.sourceUrl === item.sourceUrl);
+    let id: string;
+    if (existing && existing.status === "completed") return;
+    if (existing && !isTerminal(existing.status)) {
+      id = existing.id;
+    } else {
+      const { imageFormat } = await getQueue(); // ← read persisted format
+      id = await start(item, false, imageFormat);
+    }
+    await waitForTerminal(id);
   }
 
   async function cancelQueue(): Promise<void> {
@@ -242,7 +293,11 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message: Msg) => {
     switch (message.type) {
       case "downloads/start":
-        return start(message.payload, message.saveAs ?? false);
+        return start(
+          message.payload,
+          message.saveAs ?? false,
+          message.imageFormat,
+        );
       case "downloads/pause":
         return pause(message.id);
       case "downloads/resume":
@@ -252,7 +307,11 @@ export default defineBackground(() => {
       case "downloads/retry":
         return retry(message.id);
       case "downloads/enqueue":
-        return enqueue(message.items, message.intervalSeconds);
+        return enqueue(
+          message.items,
+          message.intervalSeconds,
+          message.imageFormat,
+        );
       case "downloads/queue-cancel":
         return cancelQueue();
       case "thumbnail/fetch":
