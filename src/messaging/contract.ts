@@ -11,7 +11,6 @@ export type Msg =
   | { type: "downloads/pause"; id: string }
   | { type: "downloads/resume"; id: string }
   | { type: "downloads/cancel"; id: string }
-  | { type: "downloads/retry"; id: string }
   | {
       type: "downloads/enqueue";
       items: NewDownload[];
